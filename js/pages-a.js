@@ -1,0 +1,1267 @@
+/* ============================================================
+   乐业 · 页面：首页 / 作品 / 岗位 / 我的
+   ============================================================ */
+(function (global) {
+  'use strict';
+  const A = global.App, UI = global.UI;
+  const { icon, esc, Q, Store, IDX, DB, route, $, $$, Toast, Sheet, num, fmtDate, relTime, pct, clamp } = A;
+  const ME = 'S01';
+
+  function mount(html, opts) {
+    const o = opts || {};
+    document.title = (o.title ? o.title + ' · ' : '') + '乐业';
+    $('#app').innerHTML = html;
+    if (o.scroll !== false) window.scrollTo(0, 0);
+    if (o.after) o.after();
+  }
+
+  /* ============================================================
+     首页
+     ============================================================ */
+  /* ============================================================
+     榜单正文（推荐档案 + 学生榜 + 教师榜）
+     首页「榜单」频道与 #/rank 共用同一份渲染
+     ============================================================ */
+  function rankBody() {
+    const me = Q.me();
+    const myCity = (IDX.school[me.schoolId] || {}).city || '无锡市';
+    const cityIds = DB.base.schools.filter((x) => x.city === myCity).map((x) => x.id);
+    const works = DB.works.works || [];
+
+    /* 推荐记录：同城范围 */
+    const recs = (DB.works.dailyRecommend || []).filter((r) => {
+      const st = IDX.student[r.studentId];
+      return st && cityIds.includes(st.schoolId);
+    });
+
+    /* 最近 5 天，倒序 */
+    const dates = Array.from(new Set(recs.map((r) => r.date))).sort().reverse().slice(0, 5);
+    const dayLabel = (d) => {
+      if (d === '2026-12-07') return '今天';
+      if (d === '2026-12-06') return '昨天';
+      const [, m, dd] = d.split('-');
+      return `${+m} 月 ${+dd} 日`;
+    };
+
+    /* 教师：全市教师按审核成果降序，取前 5 位（与日期一一对应，互不重复） */
+    const teacherRank = DB.base.teachers
+      .filter((t) => cityIds.includes(t.schoolId))
+      .map((t) => ({ t, cnt: works.filter((w) => w.teacherId === t.id && w.status === 'approved').length }))
+      .sort((a, b) => b.cnt - a.cnt)
+      .slice(0, dates.length);
+
+    const studentRow = (s) => {
+      const mj = IDX.major[s.majorId] || {};
+      const sch = IDX.school[s.schoolId] || {};
+      const cnt = works.filter((w) => w.studentId === s.id && w.status === 'approved').length;
+      const tids = new Set();
+      recs.filter((r) => r.studentId === s.id)
+        .forEach((r) => (r.teacherIds || [r.teacherId]).filter(Boolean).forEach((t) => tids.add(t)));
+      return `<a class="rk" href="#/space/${s.id}" data-link>
+        <div class="rk__l1">
+          <b class="rk__n">${esc(s.name || '')}</b>
+          <span class="rk__sub">${esc(sch.name || '')} · ${esc(mj.name || '')}</span>
+          ${empTag(s.employed)}
+        </div>
+        <div class="rk__l2">成果 ${cnt} 件 · 推荐教师 ${tids.size} 位</div>
+      </a>`;
+    };
+
+    const teacherRow = (t, cnt) => {
+      const sch = IDX.school[t.schoolId] || {};
+      return `<a class="rk" href="#/teacher/${t.id}" data-link>
+        <div class="rk__l1">
+          <b class="rk__n">${esc(t.name)}</b>
+          <span class="rk__sub">${esc(sch.name || '')} · ${esc(t.dept || '')}</span>
+        </div>
+        <div class="rk__l2">审核成果 ${cnt} 件 · 指导学生 ${t.students || 0} 人</div>
+      </a>`;
+    };
+
+    return `
+      <div class="sec"><h2>学生榜<em>${esc(myCity)} · 每日 5 位</em></h2></div>
+      <div class="px">
+        ${dates.map((d) => {
+          const list = recs.filter((r) => r.date === d)
+            .map((r) => IDX.student[r.studentId])
+            .filter(Boolean);
+          return `<div class="rday"><span class="rday__d">${dayLabel(d)}</span><i>${esc(d)}</i></div>
+            <div class="card" style="padding:0 14px">
+              ${list.length ? list.map(studentRow).join('') : UI.empty('当日暂无推荐', '', 'users')}
+            </div>`;
+        }).join('')}
+      </div>
+
+      <div class="sec"><h2>教师榜<em>全市 · 每日 1 位</em></h2></div>
+      <div class="px" style="padding-bottom:24px">
+        ${dates.map((d, i) => {
+          const item = teacherRank[i];
+          return `<div class="rday"><span class="rday__d">${dayLabel(d)}</span><i>${esc(d)}</i></div>
+            <div class="card" style="padding:0 14px">
+              ${item ? teacherRow(item.t, item.cnt) : UI.empty('暂无教师', '', 'users')}
+            </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  route('', () => {
+    let state = { ch: 'recommend', type: 'all', sort: 'time', college: 'all' };
+
+    const shell = () => `
+      ${UI.head({ channel: state.ch })}
+      <main class="main" id="feedMain"></main>
+      ${UI.tabbar('home')}`;
+
+    function paint() {
+      const main = $('#feedMain');
+      if (!main) return;
+
+      /* ---------- 推荐：前五名卡片 + 视频流 ---------- */
+      if (state.ch === 'recommend') {
+        const list = Q.feed({ sort: 'time' });
+        main.innerHTML = `
+          ${UI.dailyTop()}
+          <div class="sec"><h2>公开成果<em>${list.length} 件</em></h2>
+            <a href="#/search" data-link>搜索 ${icon('search')}</a></div>
+          ${list.length ? UI.feed(list) : UI.empty('暂无公开成果', '', 'grid')}`;
+      }
+
+      /* ---------- 关注：学生 / 教师 / 企业 混排 ---------- */
+      else if (state.ch === 'follow') {
+        const f = Store.s.follows;
+        const keys = Object.keys(f);
+        if (!keys.length) {
+          main.innerHTML = `<div style="padding-top:24px">${UI.empty('还没有关注任何人', '去「推荐」看看同学们的作品', 'users')}</div>
+            <div class="px"><a class="btn btn--pri btn--blk btn--lg" href="#/" data-link>去推荐看看</a></div>`;
+        } else {
+          const items = [];
+          const me = Q.me();
+
+          /* 学生：取其已通过成果 */
+          (DB.works.students || []).forEach((st) => {
+            if (!f['student:' + st.id]) return;
+            const ws = (DB.works.works || []).filter((w) => w.studentId === st.id && w.status === 'approved' && (w.visibility === 'public' || w.schoolId === me.schoolId));
+            /* 每人只出一条，避免同一学生刷屏 */
+            const last = ws.length ? A.sortBy(ws, (w) => w.publishedAt, 'desc')[0].publishedAt : '2026-11-01 00:00';
+            items.push({ kind: 'work', st, t: last });
+          });
+
+          /* 教师：推荐与复核动态 */
+          (DB.base.teachers || []).forEach((t) => {
+            if (!f['teacher:' + t.id]) return;
+            const recs = (DB.works.dailyRecommend || []).filter((d) => d.teacherId === t.id);
+            const lastT = recs.length ? recs[0].date + ' 09:00' : '2026-11-15 08:00';
+            items.push({ kind: 'teacher', tch: t, t: lastT });
+          });
+
+          /* 企业：在招岗位 */
+          (DB.base.companies || []).forEach((c) => {
+            if (!f['company:' + c.id]) return;
+            const js = (DB.base.jobs || []).filter((j) => j.companyId === c.id);
+            items.push({ kind: 'company', co: c, jobs: js, t: (js[0] || {}).publishedAt || '2026-11-20' });
+          });
+
+          items.sort((a, b) => String(b.t).localeCompare(String(a.t)));
+
+          main.innerHTML = `
+            <div class="sec"><h2>关注的动态<em>${items.length} 条</em></h2></div>
+            <div class="px" style="padding-bottom:20px">
+              ${items.length ? items.map(followItem).join('') : UI.empty('暂无动态', '你关注的人还没有发布内容', 'grid')}
+            </div>`;
+        }
+      }
+
+      /* ---------- 本校：学院筛选 + 视频流 ---------- */
+      else if (state.ch === 'school') {
+        const me = Q.me();
+        const mySchool = IDX.school[me.schoolId] || {};
+        const myMajor = IDX.major[me.majorId] || {};
+        /* 学院来自本校所有专业 */
+        const colleges = Array.from(new Set(DB.base.majors.filter((m) => m.schoolId === me.schoolId).map((m) => m.college)));
+        if (state.college !== 'all' && !colleges.includes(state.college)) state.college = 'all';
+
+        let list = Q.feed({ scope: 'school' });
+        if (state.college !== 'all') {
+          const mids = DB.base.majors.filter((m) => m.college === state.college).map((m) => m.id);
+          list = list.filter((w) => mids.includes(w.majorId));
+        }
+        /* 组内按作者达成度降序 */
+        list = A.sortBy(list, (w) => { const st = IDX.student[w.studentId]; return st ? Q.jobMatch(st.targetJob, st.id) : 0; }, 'desc');
+
+        main.innerHTML = `
+          <div class="subnav" id="subnav">
+            <button data-col="all" class="${state.college === 'all' ? 'on' : ''}">${esc(mySchool.short || '本校')}</button>
+            ${colleges.map((c) => `<button data-col="${esc(c)}" class="${state.college === c ? 'on' : ''}">${esc(shortCollege(c))}</button>`).join('')}
+          </div>
+          <div class="sec"><h2>${state.college === 'all' ? esc(mySchool.short || '本校') : esc(state.college)}<em>${list.length} 件</em></h2></div>
+          ${list.length ? UI.feed(list, { showEmp: true }) : UI.empty('暂无成果', '换个学院看看', 'grid')}`;
+
+        $('#subnav').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-col]');
+          if (b) { state.college = b.dataset.col; paint(); }
+        });
+      }
+
+      /* ---------- 榜单：学生榜 + 教师榜 ---------- */
+      else {
+        main.innerHTML = rankBody();
+      }
+    }
+
+    mount(shell(), {
+      title: '首页',
+      after() {
+        paint();
+        $('#channels').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-ch]');
+          if (!b) return;
+          state.ch = b.dataset.ch;
+          $$('#channels [data-ch]').forEach((x) => x.classList.toggle('on', x === b));
+          paint();
+        });
+      },
+    });
+  });
+
+  /* ============================================================
+     榜单（独立页，从「更多推荐」进入）
+     ============================================================ */
+  route('rank', () => {
+    const html = `
+      ${UI.head({ back: true, title: '榜单' })}
+      <main class="main">${rankBody()}</main>
+      ${UI.tabbar('home')}`;
+    mount(html, { title: '榜单' });
+  });
+
+  /* ============================================================
+     关注流单条：三类身份，单行
+     学生 → N 人推荐 · N 件成果
+     教师 → 指导 N 人 · N 件成果
+     企业 → 城市 · 行业 · 在招 N 个岗位
+     ============================================================ */
+  function followItem(it) {
+    if (it.kind === 'work') {
+      const st = it.st;
+      const works = (DB.works.works || []).filter((w) => w.studentId === st.id && w.status === 'approved').length;
+      const recs = (DB.works.dailyRecommend || []).filter((d) => d.studentId === st.id).length;
+      const k = recs > 0 ? `${recs} 人推荐 · ${works} 件成果` : `${works} 件成果`;
+      return `<a class="fl" href="#/space/${st.id}" data-link>
+        <img src="${esc(st.avatar || '')}" alt="">
+        <div class="g1">
+          <div class="fl__n"><b>${esc(st.name || '')}</b><span class="tag tag--stu">学生</span></div>
+          <div class="fl__k">${k}</div>
+        </div>
+        <span class="fl__arr">${icon('chevron', 'ico', 15)}</span>
+      </a>`;
+    }
+
+    if (it.kind === 'teacher') {
+      const t = it.tch;
+      const works = (DB.works.works || []).filter((w) => w.teacherId === t.id && w.status === 'approved').length;
+      return `<a class="fl fl--tch" href="#/teacher/${t.id}" data-link>
+        <img src="${esc(t.avatar || '')}" alt="">
+        <div class="g1">
+          <div class="fl__n"><b>${esc(t.name)}</b><span class="tag tag--tch">教师</span></div>
+          <div class="fl__k">指导 ${t.students} 人 · ${works} 件成果</div>
+        </div>
+        <span class="fl__arr">${icon('chevron', 'ico', 15)}</span>
+      </a>`;
+    }
+
+    const c = it.co;
+    const jobs = it.jobs || [];
+    const sch = IDX.school[(IDX.student.S01 || {}).schoolId] || {};
+    const city = c.city || sch.city || '';
+    return `<a class="fl fl--co" href="#/company/${c.id}" data-link>
+      <img src="${esc(c.logo || '')}" alt="" class="fl__logo">
+      <div class="g1">
+        <div class="fl__n"><b>${esc(c.short || c.name)}</b><span class="tag tag--co">企业</span></div>
+        <div class="fl__k">${esc(city)} · ${esc(c.industry)} · 在招 ${jobs.length} 个岗位</div>
+      </div>
+      <span class="fl__arr">${icon('chevron', 'ico', 15)}</span>
+    </a>`;
+  }
+
+  /* 榜单行 */
+  function empTag(v) {
+    const map = { '已录用': ['就业', 'st--ok'], '实习中': ['实习中', 'st--ing'], '升学': ['升学', 'st--up'], '观望': ['观望', 'st--hold'] };
+    const [t, c] = map[v] || ['观望', 'st--hold'];
+    return `<span class="st ${c}">${t}</span>`;
+  }
+
+  /* 学院简称 */
+  function shortCollege(c) {
+    return c.replace(/学院$/, '')
+      .replace('计算机科学与技术', '计算机')
+      .replace('电子信息', '电子')
+      .replace('机械工程', '机械')
+      .replace('数字媒体艺术', '数媒艺术')
+      .replace('视觉传达设计', '视传')
+      .replace('物联网应用技术', '物联网')
+      .replace('数字媒体技术', '数媒技术')
+      .replace('软件工程', '软件')
+      .replace('软件技术', '软件')
+      .replace('电子商务', '电商');
+  }
+
+  /* ============================================================
+     作品详情
+     ============================================================ */
+  route('work/:id', (p) => {
+    /* 抖音式全屏播放：进入即播，上下滑切换作品，右侧信息叠在视频上 */
+    const list = Q.feed({ sort: 'time' });
+    const idx = Math.max(0, list.findIndex((x) => x.id === p.id));
+    const cur = list[idx] || IDX.work[p.id];
+    if (!cur) return;
+
+    const html = `
+      <div class="tp" id="tp">
+        <button class="tp__back" data-back aria-label="返回">${icon('back')}</button>
+        <div class="tp__feed" id="tpFeed">
+          ${list.map((w, i) => feedItem(w, i === idx)).join('')}
+        </div>
+        <div class="tp__hint">上滑看下一个</div>
+      </div>`;
+
+    mount(html, {
+      title: cur.title,
+      after() {
+        const feed = $('#tpFeed');
+        const items = $$('.tp__item', feed);
+
+        /* 只用 scrollTop 定位，不用 scrollIntoView（会带动整页滚动导致错位） */
+        const jumpTo = (k) => {
+          feed.scrollTop = 0;
+          requestAnimationFrame(() => {
+            feed.scrollTop = k * feed.clientHeight;
+          });
+        };
+        jumpTo(idx);
+
+        const playOnly = (el) => {
+          if (!el) return;
+          items.forEach((it) => {
+            const v = it.querySelector('video');
+            if (!v) return;
+            if (it === el) {
+              v.muted = true;               /* 移动端自动播放必须静音 */
+              v.play().catch(() => {});
+            } else {
+              v.pause();
+              try { v.currentTime = 0; } catch (e) {}
+            }
+          });
+        };
+
+        /* 首次进入自动播放当前条 */
+        setTimeout(() => playOnly(items[idx]), 260);
+
+        /* 滚动结束后切换播放 */
+        let timer = null;
+        feed.addEventListener('scroll', () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            const k = Math.round(feed.scrollTop / feed.clientHeight);
+            if (items[k]) {
+              playOnly(items[k]);
+              const wid = items[k].dataset.w;
+              if (wid && location.hash !== '#/work/' + wid) history.replaceState(null, '', '#/work/' + wid);
+            }
+          }, 140);
+        }, { passive: true });
+
+        /* 点击视频暂停/继续 */
+        feed.addEventListener('click', (e) => {
+          if (e.target.closest('[data-act]')) return;
+          const v = e.target.closest('.tp__item')?.querySelector('video');
+          if (!v) return;
+          if (v.paused) { v.play().catch(() => {}); e.currentTarget.querySelectorAll('.tp__pause').forEach((x) => x.classList.remove('on')); }
+          else { v.pause(); e.target.closest('.tp__item').querySelector('.tp__pause').classList.add('on'); }
+        });
+
+        /* 点赞 / 收藏 */
+        feed.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-act]');
+          if (!b) return;
+          e.preventDefault(); e.stopPropagation();
+          const act = b.dataset.act;
+          const wid = b.dataset.w;
+          const id = 'w:' + wid;
+          if (act === 'like') {
+            const on = !Q.isLiked(id);
+            if (on) Store.s.likes[id] = true; else delete Store.s.likes[id];
+            Store.save();
+            b.classList.toggle('on', on);
+            const w = IDX.work[wid];
+            b.querySelector('span').textContent = num(w.likes + (on ? 1 : 0));
+          } else if (act === 'fav') {
+            const on = !Q.isFav(id);
+            if (on) Store.s.favs[id] = true; else delete Store.s.favs[id];
+            Store.save();
+            b.classList.toggle('on', on);
+            Toast.show(on ? '已收藏' : '已取消收藏');
+          } else if (act === 'cmt') {
+            commentSheet(IDX.work[wid], () => {
+              Toast.show('评论已发布');
+              const c = IDX.work[wid].comments;
+              const el = document.querySelector(`.tp__item[data-w="${wid}"] [data-act="cmt"] span`);
+              if (el) el.textContent = num(c + 1);
+            });
+          } else if (act === 'follow') {
+            const k = 'student:' + b.dataset.sid;
+            const on = !Q.isFollow(k);
+            if (on) Store.s.follows[k] = true; else delete Store.s.follows[k];
+            Store.save();
+            b.classList.toggle('on', on);
+            b.textContent = on ? '已关注' : '关注';
+          }
+        });
+      },
+    });
+  });
+
+  /* 单条全屏视频 */
+  function feedItem(w, active) {
+    const st = IDX.student[w.studentId] || {};
+    const sch = IDX.school[w.schoolId] || {};
+    const mj = IDX.major[w.majorId] || {};
+    const v = w.video ? A.resolveVideo(w.video) : null;
+    const liked = Q.isLiked('w:' + w.id);
+    const fav = Q.isFav('w:' + w.id);
+    const followed = Q.isFollow('student:' + w.studentId);
+
+    const media = v && v.p === 'file'
+      ? `<video src="${esc(v.url)}" poster="${esc(w.cover)}" playsinline webkit-playsinline loop preload="metadata"${active ? ' autoplay muted' : ''}></video>`
+      : v
+        ? `<iframe src="${esc(v.url)}&autoplay=${active ? 1 : 0}" allow="autoplay; fullscreen" allowfullscreen scrolling="no" frameborder="0"></iframe>`
+        : `<img src="${esc(w.cover)}" alt="">`;
+
+    return `<div class="tp__item" data-w="${w.id}">
+      <div class="tp__media">${media}</div>
+      <div class="tp__pause">${icon('play', 'ico', 34)}</div>
+      <div class="tp__shade"></div>
+
+      <div class="tp__side">
+        <button class="tp__act" data-act="like" data-w="${w.id}">
+          ${icon('heart')}<span>${num(w.likes + (liked ? 1 : 0))}</span>
+        </button>
+        <button class="tp__act" data-act="cmt" data-w="${w.id}">
+          ${icon('msg')}<span>${num(w.comments)}</span>
+        </button>
+        <button class="tp__act${fav ? ' on' : ''}" data-act="fav" data-w="${w.id}">
+          ${icon('star')}<span>收藏</span>
+        </button>
+      </div>
+
+      <div class="tp__info">
+        <div class="tp__who">
+          <img src="${esc(st.avatar || '')}" alt="">
+          <b>${esc(st.name || '')}</b>
+          <button class="tp__fl${followed ? ' on' : ''}" data-act="follow" data-w="${w.id}" data-sid="${w.studentId}">${followed ? '已关注' : '关注'}</button>
+        </div>
+        <div class="tp__meta">${esc(sch.short || '')} · ${esc(mj.name || '')} · ${esc(w.type)}</div>
+        <h2 class="tp__t">${esc(w.title)}</h2>
+        <p class="tp__sum">${esc(w.summary)}</p>
+        <div class="tp__tags">
+          ${(w.tags || []).slice(0, 3).map((t) => `<span>#${esc(t)}</span>`).join('')}
+        </div>
+        <div class="tp__more"><a href="#/work/${w.id}/detail" data-link>查看图文详情 ${icon('chevron', 'ico', 12)}</a></div>
+      </div>
+    </div>`;
+  }
+
+  /* ============================================================
+     图文详情（从全屏播放页进入）
+     ============================================================ */
+  route('work/:id/detail', (p) => {
+    const w = IDX.work[p.id];
+    if (!w) return;
+    const st = IDX.student[w.studentId] || {};
+    const t = IDX.teacher[w.teacherId] || {};
+    const sch = IDX.school[w.schoolId] || {};
+    const mj = IDX.major[w.majorId] || {};
+    const liked = Q.isLiked('w:' + w.id);
+    const fav = Q.isFav('w:' + w.id);
+    const followed = Q.isFollow('student:' + w.studentId);
+    const imgs = w.images || [w.cover];
+
+    const html = `
+      ${UI.head({ back: true, title: '作品详情' })}
+      <main class="main" style="padding-bottom:calc(64px + env(safe-area-inset-bottom))">
+        <div class="wd__hd">
+          <h1 class="wd__t">${esc(w.title)}</h1>
+          <div class="wd__meta">
+            <span>${icon('user')}${esc(st.name)}</span>
+            <span>${icon('building')}${esc(sch.short)}</span>
+            <span>${icon('clock')}${esc(A.fmtDate(w.publishedAt))}</span>
+          </div>
+          <div class="rowf mt12" style="flex-wrap:wrap;gap:6px">
+            <span class="tag tag--b">${esc(w.type)}</span>
+            <span class="tag">第 ${w.semester} 学期</span>
+            ${w.courseId ? `<span class="tag">${esc((IDX.course[w.courseId] || {}).name || '')}</span>` : ''}
+            <span class="tag ${w.visibility === 'public' ? 'tag--b' : ''}">${w.visibility === 'public' ? '对外公开' : '仅本校可见'}</span>
+          </div>
+        </div>
+
+        <div class="gal" id="gal">
+          <div class="gal__main"><img src="${esc(imgs[0])}" alt=""></div>
+          ${imgs.length > 1 ? `<div class="gal__th">${imgs.map((src, i) =>
+            `<img src="${esc(src)}" alt="" class="${i === 0 ? 'on' : ''}" data-i="${i}">`).join('')}</div>` : ''}
+        </div>
+
+        <div class="wd__body">${String(w.summary).split(/\n+/).map((x) => `<p>${esc(x)}</p>`).join('')}</div>
+
+        <div class="ai">
+          <div class="ai__k">
+            <b>${icon('sparkle')}AI 初评</b>
+            <span class="tag ${w.similarity > 10 ? 'tag--w' : 'tag--j'}">相似度 ${w.similarity}%</span>
+          </div>
+          <div class="ai__nums">
+            <div><b>${w.aiScore}</b><span>AI 评分</span></div>
+            ${w.teacherScore ? `<div><b>${w.teacherScore}</b><span>教师复核</span></div>` : '<div><span class="tag tag--a">待复核</span></div>'}
+          </div>
+          <p>${esc(w.aiComment)}</p>
+          ${w.teacherComment ? `<div style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--brand-line)">
+            <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:3px">教师评语 · ${esc(t.name)}</div>
+            <p style="color:var(--ink-2)">${esc(w.teacherComment)}</p></div>` : ''}
+        </div>
+
+        <div style="background:#fff;margin-top:12px;padding:16px">
+          <div class="between" style="margin-bottom:8px">
+            <b style="font-size:15px">评论 <span style="color:var(--ink-4);font-weight:400">${(DB.works.comments || []).filter((c) => c.workId === w.id).length}</span></b>
+            <a href="#/work/${w.id}" style="font-size:12.5px;color:var(--ink-3)">${icon('play', 'ico', 12)} 看视频</a>
+          </div>
+          <div id="cmtList"></div>
+        </div>
+      </main>
+
+      <div class="act">
+        <button class="act__i${liked ? ' on' : ''}" id="likeBtn">${icon('heart')}<span id="likeNum">${w.likes + (liked ? 1 : 0)}</span></button>
+        <button class="act__i" id="cmtBtn">${icon('msg')}<span>评论</span></button>
+        <button class="act__i${fav ? ' on' : ''}" id="favBtn">${icon('star')}<span>${fav ? '已藏' : '收藏'}</span></button>
+        <a class="btn btn--pri" href="#/work/${w.id}" data-link>${icon('play')}看视频</a>
+      </div>`;
+
+    mount(html, {
+      title: w.title,
+      after() {
+        const gal = $('#gal');
+        if (gal) gal.addEventListener('click', (e) => {
+          const th = e.target.closest('[data-i]');
+          if (th) {
+            $$('#gal .gal__th img').forEach((x) => x.classList.remove('on'));
+            th.classList.add('on');
+            $('#gal .gal__main img').src = imgs[+th.dataset.i];
+          }
+        });
+        $('#likeBtn').addEventListener('click', () => {
+          const id = 'w:' + w.id;
+          const on = !Q.isLiked(id);
+          if (on) Store.s.likes[id] = true; else delete Store.s.likes[id];
+          Store.save();
+          $('#likeBtn').classList.toggle('on', on);
+          $('#likeNum').textContent = w.likes + (on ? 1 : 0);
+        });
+        $('#favBtn').addEventListener('click', () => {
+          const id = 'w:' + w.id;
+          const on = !Q.isFav(id);
+          if (on) Store.s.favs[id] = true; else delete Store.s.favs[id];
+          Store.save();
+          $('#favBtn').classList.toggle('on', on);
+          $('#favBtn').innerHTML = icon('star') + `<span>${on ? '已藏' : '收藏'}</span>`;
+          Toast.show(on ? '已收藏' : '已取消收藏');
+        });
+        const cmtSheet = () => commentSheet(w, paintCmt);
+        $('#cmtBtn').addEventListener('click', cmtSheet);
+        function paintCmt() {
+          const arr = Q.comments(w.id);
+          $('#cmtList').innerHTML = arr.length ? arr.map((c) => cmtItem(c)).join('') : `<p style="font-size:13px;color:var(--ink-4);padding:10px 0">还没有评论，来说两句</p>`;
+        }
+        paintCmt();
+      },
+    });
+  });
+
+  function cmtItem(c, isReply) {
+    const u = cmtUser(c.userId);
+    return `<div class="cmt">
+      <img src="${esc(u.avatar)}" alt="">
+      <div class="cmt__b">
+        <div class="cmt__h"><b>${esc(u.name)}</b>${u.roleTag || ''}<time>${relTime(c.createdAt)}</time></div>
+        <div class="cmt__t">${esc(c.content)}</div>
+        <div class="cmt__f">
+          <button data-cmtlike="${c.id}">${icon('heart')}${c.likes}</button>
+          ${isReply ? '' : '<button data-creply="' + c.id + '">回复</button>'}
+        </div>
+        ${c.children && c.children.length ? `<div class="cmt__re">${c.children.map((x) => cmtItem(x, true)).join('')}</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function cmtUser(id) {
+    const s = IDX.student[id];
+    if (s) return { name: s.name, avatar: s.avatar, roleTag: '' };
+    const t = IDX.teacher[id];
+    if (t) return { name: t.name, avatar: t.avatar, roleTag: '<span class="tag tag--a">教师</span>' };
+    const c = IDX.company[id];
+    if (c) return { name: c.name, avatar: c.logo, roleTag: '<span class="tag tag--b">企业</span>' };
+    return { name: '匿名', avatar: 'assets/img/avatars/avatar-24.svg', roleTag: '' };
+  }
+
+  /* 评论弹层 */
+  function commentSheet(w, onDone) {
+    const node = document.createElement('div');
+    node.className = 'sheet';
+    node.innerHTML = `
+      <div class="sheet__h"><h3>发表评论</h3><button class="xbtn" data-close>${icon('close')}</button></div>
+      <div class="sheet__b">
+        <div class="rowf" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">
+          ${['支持', '有收获', '想请教', '学习了'].map((e) => `<button class="chip" data-fill="${e}">${e}</button>`).join('')}
+        </div>
+        <textarea class="inp" id="cmtInput" placeholder="写下你的看法，可以具体说说哪一部分打动了你"></textarea>
+        <div class="cnt"><span id="cmtCnt">0</span>/200</div>
+      </div>
+      <div class="sheet__f">
+        <button class="btn" data-close>取消</button>
+        <button class="btn btn--pri" id="cmtSend">发布</button>
+      </div>`;
+    const rec = Sheet.open(node);
+    node.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => Sheet.close(rec)));
+    const ta = node.querySelector('#cmtInput');
+    ta.addEventListener('input', () => { node.querySelector('#cmtCnt').textContent = ta.value.length; });
+    node.querySelectorAll('[data-fill]').forEach((b) => b.addEventListener('click', () => {
+      ta.value = b.dataset.fill + '：';
+      ta.focus();
+    }));
+    node.querySelector('#cmtSend').addEventListener('click', () => {
+      const v = ta.value.trim();
+      if (!v) { Toast.show('请先输入评论内容'); return; }
+      DB.works.comments.push({
+        id: 'C' + Date.now(), workId: w.id, userId: ME, content: v,
+        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '), likes: 0, parentId: null,
+      });
+      w.comments = (w.comments || 0) + 1;
+      Sheet.close(rec);
+      Toast.show('评论已发布');
+      onDone && onDone();
+    });
+  }
+
+  /* ============================================================
+     岗位
+     ============================================================ */
+  route('jobs', () => {
+    let tab = 'match';
+    const jobs = DB.base.jobs;
+
+    const html = `
+      ${UI.head({ back: true, title: '岗位', right: `<a class="hd__btn" href="#/me/progress" data-link>${icon('target')}</a>` })}
+      <div class="tabs" id="tabs">
+        <button data-tab="match" class="on">推荐</button>
+        <button data-tab="follow">关注</button>
+        <button data-tab="all">招聘</button>
+        <button data-tab="policy">政策</button>
+      </div>
+      <main class="main" id="jmain"></main>
+      ${UI.tabbar('jobs')}`;
+
+    function paint() {
+      const main = $('#jmain');
+
+      if (tab === 'match') {
+        const pass = jobs.filter((j) => !j.general && Q.jobMatch(j.id, ME) >= 80);
+        const general = jobs.filter((j) => j.general);
+        const degraded = pass.length === 0;
+        const pool = degraded ? general : A.sortBy(pass.concat(general), (j) => Q.jobMatch(j.id, ME), 'desc');
+        main.innerHTML = `
+          <div class="note ${degraded ? 'note--a' : 'note--b'}">${icon(degraded ? 'alert' : 'shield')}
+            <span>${degraded
+              ? '你暂未满足专业岗位的准入要求，以下为通用辅助岗。补齐能力后可见更多岗位。'
+              : `已达标 ${pass.length} 个岗位，另附 ${general.length} 个通用辅助岗`}</span></div>
+          <div class="px" style="padding-top:12px">
+            ${pool.length ? pool.map((j) => UI.jobCard(j)).join('') : UI.empty('暂无可投递岗位', '', 'jobs')}
+          </div>`;
+      }
+
+      else if (tab === 'follow') {
+        const fk = Object.keys(Store.s.follows);
+        const favs = Object.keys(Store.s.favs).filter((k) => k.startsWith('job:')).map((k) => k.slice(4));
+        const pool = jobs.filter((j) =>
+          favs.includes(j.id) || fk.includes('job:' + j.id) || fk.includes('company:' + j.companyId) || fk.includes('group:' + j.group));
+        main.innerHTML = pool.length ? `
+          <div class="note note--n">${icon('info')}<span>关注的岗位、企业、岗位大类汇总（不按达标过滤）</span></div>
+          <div class="px" style="padding-top:12px">${pool.map((j) => UI.jobCard(j)).join('')}</div>`
+          : `<div style="padding-top:28px">${UI.empty('还没有关注的岗位', '去「招聘」看看，关注心仪的岗位', 'bookmark')}</div>
+             <div class="px"><button class="btn btn--pri btn--blk btn--lg" id="goAll">去招聘看看</button></div>`;
+        const g = $('#goAll');
+        if (g) g.addEventListener('click', () => { tab = 'all'; paint(); $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === 'all')); });
+      }
+
+      else if (tab === 'policy') {
+        const ps = DB.base.policies || [];
+        main.innerHTML = `
+          <div class="note note--b">${icon('info')}<span>各地引才政策汇总，点击查看申领条件与额度</span></div>
+          <div class="px" style="padding-top:12px;padding-bottom:24px">
+            ${ps.map((p, i) => `<a class="pol" href="#/policy/${i}" data-link>
+              <div class="pol__top">
+                <span class="pol__city">${esc(p.city)}</span>
+                <span class="pol__lv">${esc(p.level)}</span>
+                ${p.hot ? '<span class="pol__hot">热门</span>' : ''}
+                <span class="pol__amt">${esc(p.amount)}</span>
+              </div>
+              <b class="pol__t">${esc(p.title)}</b>
+              <div class="pol__tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+            </a>`).join('')}
+          </div>`;
+      }
+      else {
+        initAll();
+      }
+    }
+
+    /* 招聘：搜索 + 地域 + 学历 + 薪资 + 岗位群 */
+    function initAll() {
+      const main = $('#jmain');
+      const cities = Array.from(new Set(jobs.map((j) => j.city)));
+      const edus = ['不限', '大专', '本科', '硕士'];
+      const SAL = [['all', '不限'], ['0-8000', '8K 以下'], ['8000-12000', '8-12K'], ['12000-18000', '12-18K'], ['18000-0', '18K 以上']];
+      const st = { q: '', city: 'all', edu: 'all', sal: 'all', group: 'all' };
+
+      main.innerHTML = `
+        <div style="background:#fff;padding:12px 16px;border-bottom:1px solid var(--line)">
+          <div class="jsearch">
+            ${icon('search', 'ico', 16)}
+            <input id="jq" placeholder="搜索岗位名称、公司、技能" autocomplete="off">
+          </div>
+        </div>
+        <div class="jfilt" id="jfilt">
+          <button class="chip on" data-k="city" data-v="all">地域</button>
+          <button class="chip" data-k="edu" data-v="all">学历</button>
+          <button class="chip" data-k="sal" data-v="all">薪资</button>
+          <button class="chip" data-k="group" data-v="all">岗位群</button>
+        </div>
+        <div id="jlist" class="px" style="padding-top:12px"></div>`;
+
+      const label = { city: '地域', edu: '学历', sal: '薪资', group: '岗位群' };
+      const drawChips = () => {
+        const defs = {
+          city: [['all', '地域']].concat(cities.map((c) => [c, c])),
+          edu: edus.map((e) => [e, e === '不限' ? '学历' : e]),
+          sal: SAL,
+          group: [['all', '岗位群']].concat(DB.base.jobGroups.filter((g) => g.id !== 'JG09').map((g) => [g.id, g.short])),
+        };
+        $('#jfilt').innerHTML = Object.keys(defs).map((k) => {
+          const cur = st[k];
+          const name = defs[k].find(([v]) => v === cur);
+          const on = cur !== 'all';
+          return `<button class="chip${on ? ' on' : ''}" data-open="${k}">${esc(name ? name[1] : label[k])} ${icon('chevronDown', 'ico', 12)}</button>`;
+        }).join('') + (Object.values(st).some((v) => v !== 'all' && v !== '')
+          ? `<button class="chip chip--clear" id="clearF">重置</button>` : '');
+        const cf = $('#clearF');
+        if (cf) cf.addEventListener('click', () => { Object.keys(st).forEach((k) => st[k] = k === 'q' ? '' : 'all'); $('#jq').value = ''; drawChips(); paintList(); });
+      };
+
+      const paintList = () => {
+        let arr = jobs.slice();
+        if (st.city !== 'all') arr = arr.filter((j) => j.city === st.city);
+        if (st.edu !== 'all') arr = arr.filter((j) => j.edu === st.edu || j.edu === '不限');
+        if (st.group !== 'all') arr = arr.filter((j) => j.group === st.group);
+        if (st.sal !== 'all') {
+          const [lo, hi] = st.sal.split('-').map(Number);
+          arr = arr.filter((j) => hi === 0 ? j.salaryMax >= lo : (j.salaryMax >= lo && j.salaryMin <= hi));
+        }
+        if (st.q) {
+          const q = st.q.toLowerCase();
+          arr = arr.filter((j) => (j.name + (IDX.company[j.companyId] || {}).name + (j.tags || []).join('')).toLowerCase().includes(q));
+        }
+        arr = A.sortBy(arr, (j) => j.publishedAt, 'desc');
+        $('#jlist').innerHTML = arr.length
+          ? `<div style="font-size:13px;color:var(--ink-4);margin-bottom:10px">共 ${arr.length} 个岗位</div>` + arr.map((j) => UI.jobCard(j)).join('')
+          : UI.empty('没有符合条件的岗位', '试试放宽筛选或换个关键词', 'search');
+      };
+
+      drawChips();
+      paintList();
+
+      $('#jq').addEventListener('input', (e) => { st.q = e.target.value.trim(); paintList(); });
+
+      $('#jfilt').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-open]');
+        if (!b) return;
+        const k = b.dataset.open;
+        const opts = k === 'city' ? [['all', '不限地域']].concat(cities.map((c) => [c, c]))
+          : k === 'edu' ? edus.map((x) => [x, x === '不限' ? '不限学历' : x])
+          : k === 'sal' ? SAL
+          : [['all', '不限岗位群']].concat(DB.base.jobGroups.filter((g) => g.id !== 'JG09').map((g) => [g.id, g.name]));
+        pickSheet(label[k], opts, st[k], (v) => { st[k] = v; drawChips(); paintList(); });
+      });
+    }
+
+    mount(html, {
+      title: '岗位',
+      after() {
+        paint();
+        $('#tabs').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-tab]');
+          if (!b) return;
+          tab = b.dataset.tab;
+          $$('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
+          paint();
+        });
+      },
+    });
+  });
+
+  /* 政策详情 */
+  route('policy/:i', (p) => {
+    const pol = (DB.base.policies || [])[+p.i];
+    if (!pol) return;
+    const html = `
+      ${UI.head({ back: true, title: '引才政策' })}
+      <main class="main">
+        <div style="background:#fff;padding:18px 16px">
+          <div class="rowf" style="gap:8px;flex-wrap:wrap">
+            <span class="pol__city">${esc(pol.city)}</span>
+            <span class="pol__lv">${esc(pol.level)}</span>
+            ${pol.hot ? '<span class="pol__hot">热门</span>' : ''}
+          </div>
+          <h1 style="font-size:21px;font-weight:700;margin-top:11px;line-height:1.4">${esc(pol.title)}</h1>
+          <div style="font-size:15px;color:var(--brand);font-weight:700;margin-top:9px">${esc(pol.amount)}</div>
+        </div>
+        <div class="card" style="margin:12px 16px;padding:16px">
+          <b style="font-size:16px;display:block;margin-bottom:9px">政策要点</b>
+          <p style="font-size:15px;line-height:1.85;color:var(--ink-2)">${esc(pol.desc)}</p>
+        </div>
+        <div class="card" style="margin:12px 16px;padding:16px">
+          <b style="font-size:16px;display:block;margin-bottom:10px">覆盖内容</b>
+          <div class="rowf" style="gap:7px;flex-wrap:wrap">
+            ${pol.tags.map((t) => `<span class="tag tag--b" style="height:26px;padding:0 11px;font-size:13.5px">${esc(t)}</span>`).join('')}
+          </div>
+          <div style="font-size:13.5px;color:var(--ink-4);margin-top:13px">生效日期：${esc(pol.effective)}</div>
+        </div>
+        <div style="padding:14px 16px 24px">
+          <a class="btn btn--pri btn--blk btn--lg" href="#/jobs" data-link>查看${esc(pol.city)}在招岗位</a>
+        </div>
+      </main>
+      ${UI.tabbar('jobs')}`;
+    mount(html, { title: pol.title });
+  });
+
+  /* 底部选择弹层 */
+  function pickSheet(title, opts, cur, onPick) {
+    const node = document.createElement('div');
+    node.className = 'sheet';
+    node.innerHTML = `
+      <div class="sheet__h"><h3>${esc(title)}</h3><button class="xbtn" data-close>${icon('close')}</button></div>
+      <div class="sheet__b" style="padding:8px 16px 16px">
+        ${opts.map(([v, t]) => `<button class="pickitem${v === cur ? ' on' : ''}" data-v="${esc(v)}">${esc(t)}<span class="pickitem__c">${v === cur ? icon('check', 'ico', 16) : ''}</span></button>`).join('')}
+      </div>`;
+    const rec = Sheet.open(node);
+    node.querySelector('[data-close]').addEventListener('click', () => Sheet.close(rec));
+    node.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => {
+      onPick(b.dataset.v);
+      Sheet.close(rec);
+    }));
+  }
+
+  /* 岗位详情 */
+  route('job/:id', (p) => {
+    const j = IDX.job[p.id];
+    if (!j) return;
+    const co = IDX.company[j.companyId] || {};
+    const m = Q.jobMatch(j.id, ME);
+    const pass = m >= 80;
+    const mal = Q.skills(ME).reduce((o, x) => ((o[x.skillId] = x.score), o), {});
+    const fav = Q.isFav('job:' + j.id);
+    const fg = Q.isFollow('job:' + j.id);
+    const fc = Q.isFollow('company:' + j.companyId);
+
+    const html = `
+      ${UI.head({ back: true, title: '岗位详情' })}
+      <main class="main" style="padding-bottom:calc(58px + env(safe-area-inset-bottom))">
+        <div style="background:#fff;padding:15px 14px">
+          <div class="rowf" style="gap:11px;align-items:flex-start">
+            <img src="${esc(co.logo)}" alt="" style="width:44px;height:44px;border-radius:11px;flex:0 0 auto">
+            <div class="g1">
+              <div style="font-size:17px;font-weight:700;line-height:1.4">${esc(j.name)}</div>
+              <div class="job__co" style="margin-top:5px">${esc(co.name)}${co.verified ? `<i>${icon('shield')}已认证</i>` : ''}</div>
+              <div class="job__co">${esc(j.city)} · ${esc(j.edu)} · 招 ${j.headcount} 人</div>
+            </div>
+          </div>
+          <div class="between mt12">
+            <b style="font-size:19px;font-weight:700;color:#b8791a">${esc(j.salary)}</b>
+            <div style="text-align:right">
+              <b style="font-size:18px;font-weight:700;color:${pass ? 'var(--jade)' : 'var(--brand)'}">${m}%</b>
+              <div style="font-size:10.5px;color:var(--ink-4)">你的适配度</div>
+            </div>
+          </div>
+          <div class="job__tags mt12">
+            <span class="tag tag--b">${esc((IDX.group[j.group] || {}).name || '')}</span>
+            ${(j.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}
+          </div>
+        </div>
+
+        ${pass ? `<div class="note note--b">${icon('shield')}<span>你已满足该岗位的能力准入要求</span></div>`
+          : `<div class="note note--a">${icon('alert')}<span>${esc(Q.jobGap(j.id, ME) || '能力项尚未全部达标')}</span></div>`}
+
+        <div class="card" style="margin:11px 14px;padding:14px">
+          <b style="font-size:13.5px;display:block;margin-bottom:8px">岗位职责</b>
+          ${(j.duty || []).map((d) => `<div style="font-size:13px;line-height:1.8;color:var(--ink-2);padding-left:11px;position:relative;margin-bottom:5px"><span style="position:absolute;left:0;top:9px;width:3px;height:3px;border-radius:50%;background:var(--brand-l)"></span>${esc(d)}</div>`).join('')}
+        </div>
+
+        <div class="card" style="margin:11px 14px;padding:14px">
+          <b style="font-size:13.5px;display:block;margin-bottom:8px">任职要求</b>
+          ${(j.require || []).map((d) => `<div style="font-size:13px;line-height:1.8;color:var(--ink-2);padding-left:11px;position:relative;margin-bottom:5px"><span style="position:absolute;left:0;top:9px;width:3px;height:3px;border-radius:50%;background:var(--amber)"></span>${esc(d)}</div>`).join('')}
+        </div>
+
+        ${(j.skills || []).length ? `<div class="card" style="margin:11px 14px;padding:14px">
+          <div class="between" style="margin-bottom:11px">
+            <b style="font-size:13.5px">能力要求对照</b>
+            <span class="tag ${pass ? 'tag--j' : 'tag--a'}">匹配 ${m}%</span>
+          </div>
+          ${j.skills.map((r) => {
+            const sk = IDX.skill[r.skillId] || {};
+            const got = mal[r.skillId] || 0;
+            const ok = got >= r.target;
+            return `<div style="margin-bottom:11px">
+              <div class="between" style="font-size:12px;margin-bottom:4px">
+                <span>${esc(sk.name)}</span>
+                <span style="color:${ok ? 'var(--jade)' : 'var(--amber)'}"><b>${got}</b><span style="color:var(--ink-4)"> / ${r.target}</span></span>
+              </div>
+              <div class="bar" style="position:relative">
+                <i style="width:${clamp(got, 0, 100)}%;background:${ok ? 'var(--jade)' : 'var(--amber)'}"></i>
+                <span style="position:absolute;left:${r.target}%;top:-2px;width:2px;height:9px;background:var(--ink-2);border-radius:1px"></span>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>` : `<div class="note note--n" style="margin:11px 14px;border-radius:8px">${icon('info')}<span>通用辅助外包类岗位，不设专业能力准入要求</span></div>`}
+
+        <div class="card" style="margin:11px 14px;padding:14px">
+          <b style="font-size:13.5px;display:block;margin-bottom:7px">企业信息</b>
+          <p style="font-size:12.5px;line-height:1.8;color:var(--ink-3)">${esc(co.intro)}</p>
+          <div class="rowf mt12" style="gap:14px;font-size:11.5px;color:var(--ink-4);flex-wrap:wrap">
+            <span>${esc(co.industry)}</span><span>${esc(co.size)}</span><span>${esc(co.city)}</span>
+          </div>
+        </div>
+      </main>
+
+      <div class="act">
+        <button class="act__i${fg ? ' on' : ''}" id="favJob">${icon('bookmark')}<span>${fg ? '已关注' : '关注'}</span></button>
+        <button class="act__i${fc ? ' on' : ''}" id="favCo">${icon('building')}<span>企业</span></button>
+        <button class="btn btn--pri" id="apply">${icon('file')}投递简历</button>
+      </div>`;
+
+    mount(html, {
+      title: j.name,
+      after() {
+        $('#favJob').addEventListener('click', () => {
+          const k = 'job:' + j.id;
+          const on = !Q.isFollow(k);
+          if (on) Store.s.follows[k] = true; else delete Store.s.follows[k];
+          Store.save();
+          $('#favJob').classList.toggle('on', on);
+          $('#favJob').innerHTML = icon('bookmark') + `<span>${on ? '已关注' : '关注'}</span>`;
+          Toast.show(on ? '已关注该岗位' : '已取消关注');
+        });
+        $('#favCo').addEventListener('click', () => {
+          const k = 'company:' + j.companyId;
+          const on = !Q.isFollow(k);
+          if (on) Store.s.follows[k] = true; else delete Store.s.follows[k];
+          Store.save();
+          $('#favCo').classList.toggle('on', on);
+          Toast.show(on ? '已关注该企业' : '已取消关注');
+        });
+        $('#apply').addEventListener('click', () => Toast.show('简历已投递给 ' + co.short));
+      },
+    });
+  });
+
+  /* ============================================================
+     我的
+     ============================================================ */
+  route('me', () => {
+    const s = IDX.student[ME];
+    const sch = IDX.school[s.schoolId] || {};
+    const mj = IDX.major[s.majorId] || {};
+    const job = IDX.job[Store.s.targetJob || s.targetJob] || {};
+    const total = Q.jobMatch(job.id, ME);
+    const myWorks = (DB.works.works || []).filter((w) => w.studentId === ME);
+    const passed = myWorks.filter((w) => w.status === 'approved');
+    const pending = myWorks.filter((w) => w.status === 'pending').length;
+
+    const html = `
+      ${UI.head({ back: true, title: '我的', right: `<a class="hd__btn" href="#/settings" data-link>${icon('settings')}</a>` })}
+      <main class="main">
+        <div class="me-hd">
+          <div class="me-hd__top">
+            <img src="${esc(s.avatar)}" alt="">
+            <div class="me-hd__n">
+              <h1>${esc(s.name)}</h1>
+              <p>${esc(s.className)} · ${esc(sch.short)}</p>
+            </div>
+            <a class="me-hd__fav" href="#/me/favs" data-link aria-label="我的收藏">${icon('bookmark', 'ico', 20)}</a>
+          </div>
+
+          <div class="me-intent">
+            <a class="me-intent__r" href="#/me/major" data-link>
+              <span class="me-intent__l">专业</span>
+              <b>${esc(mj.name || '未选择')}</b>
+              ${icon('chevron', 'ico', 15)}
+            </a>
+            <a class="me-intent__r" href="#/me/intent" data-link>
+              <span class="me-intent__l">去向</span>
+              <b>${esc(Store.s.intent || s.intent)}</b>
+              ${icon('chevron', 'ico', 15)}
+            </a>
+          </div>
+
+          <div class="me-hd__nums">
+            ${[['成果', passed.length, '#/me/works'], ['关注', Object.keys(Store.s.follows).length, '#/me/follow'], ['粉丝', s.followers, '#/me/follow'], ['获赞', s.likes, '']]
+              .map(([l, v, href]) => href
+                ? `<a href="${href}" data-link><b>${num(v)}</b><span>${l}</span></a>`
+                : `<div><b>${num(v)}</b><span>${l}</span></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="grp" style="margin-top:12px">
+          <a class="cell" href="#/resume/${ME}" data-link>
+            <span class="cell__ico a">${icon('file')}</span>
+            <div class="cell__b"><b>电子简历</b><span>已通过 ${passed.length} 件成果，可直接投递</span></div>
+            <span class="cell__v">${icon('chevron')}</span>
+          </a>
+          <a class="cell" href="#/me/progress" data-link>
+            <span class="cell__ico">${icon('target')}</span>
+            <div class="cell__b"><b>能力画像</b><span>达成度 ${total}% · 轨迹与同专业对比</span></div>
+            <span class="cell__v">${icon('chevron')}</span>
+          </a>
+          <a class="cell" href="#/me/works" data-link>
+            <span class="cell__ico j">${icon('film')}</span>
+            <div class="cell__b"><b>我的成果</b><span>${myWorks.length} 件${pending ? ` · ${pending} 件待审核` : ''}</span></div>
+            <span class="cell__v">${icon('chevron')}</span>
+          </a>
+          <a class="cell" href="#/settings" data-link>
+            <span class="cell__ico">${icon('settings')}</span>
+            <div class="cell__b"><b>设置</b><span>账号与隐私</span></div>
+            <span class="cell__v">${icon('chevron')}</span>
+          </a>
+        </div>
+
+        <div style="padding:18px 16px 24px">
+          <button class="btn btn--blk" id="resetData">重置演示数据</button>
+        </div>
+      </main>
+      ${UI.tabbar('me')}`;
+
+    mount(html, {
+      title: '我的',
+      after() {
+        $('#resetData').addEventListener('click', () => {
+          Store.s = { likes: {}, favs: {}, follows: {}, read: {}, intent: null, targetJob: null, joined: {} };
+          Store.save();
+          Toast.show('演示数据已重置');
+          setTimeout(() => location.reload(), 600);
+        });
+      },
+    });
+  });
+
+  /* ============================================================
+     岗位达成度
+     ============================================================ */
+  route('me/progress', () => {
+    let tab = 'match';
+    const s = IDX.student[ME];
+    const job = IDX.job[Store.s.targetJob || s.targetJob] || {};
+    const total = Q.jobMatch(job.id, ME);
+    const dims = Q.dimScore(ME);
+    const mal = Q.skills(ME).reduce((o, x) => ((o[x.skillId] = x.score), o), {});
+    const groups = (IDX.major[s.majorId] || {}).groups || [];
+    const series = Q.semesterSeries(ME, job.id);
+    const nat = { '专业能力': 71, '综合素养': 76, '特色专长': 62 };
+    const trend = [1, 2, 3, 4, 5].map((n) => {
+      const f = 0.5 + (n / 5) * 0.5;
+      return { n, dims: dims.map((d) => Math.round(d.value * f)) };
+    });
+    const students = (DB.works.students || []).filter((x) => x.schoolId === s.schoolId);
+    const same = students.filter((x) => x.majorId === s.majorId);
+    const majorAvg = Math.round(A.avg(same.map((x) => (x.targetJob ? Q.jobMatch(x.targetJob, x.id) : 0))));
+    const buckets = [[90, 100, '90+'], [80, 89, '80-89'], [70, 79, '70-79'], [60, 69, '60-69'], [0, 59, '60 以下']];
+    const bdata = buckets.map(([lo, hi, lb]) => ({
+      label: lb,
+      value: students.filter((x) => { const m = x.targetJob ? Q.jobMatch(x.targetJob, x.id) : 0; return m >= lo && m <= hi; }).length,
+      color: lo >= 80 ? '#0f7f6b' : lo >= 60 ? '#0a4e8b' : '#9b1c2e',
+    }));
+
+    const html = `
+      ${UI.head({ back: true, title: '能力画像' })}
+      <div class="tabs" id="ptabs">
+        <button data-t="match" class="on">达成度</button>
+        <button data-t="trend">成长轨迹</button>
+        <button data-t="compare">对比</button>
+      </div>
+      <main class="main" id="pmain"></main>
+      ${UI.tabbar('me')}`;
+
+    function paint() {
+      const m = $('#pmain');
+      if (tab === 'match') {
+        m.innerHTML = `
+          <div class="px" style="padding-top:12px">
+            <div class="hero-score">
+              <div class="k">TARGET POSITION</div>
+              <div class="t">${esc(job.name || '')}</div>
+              <div class="v"><b>${total}</b><span>%</span></div>
+              <div class="sub">岗位总能力达成度（核心评价依据）</div>
+              <div class="dims">
+                ${dims.map((d) => `<div>
+                  <div class="r"><span>${esc(d.key)} <span style="opacity:.55">${Math.round(d.weight * 100)}%</span></span><b>${d.value}%</b></div>
+                  <div class="bar"><i style="width:${d.value}%;background:${d.color === '#0A4E8B' ? '#7fb0dd' : d.color === '#0f7f6b' ? '#6fc9b4' : '#e0b978'}"></i></div>
+                </div>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin:12px 16px;padding:16px">
+            <b style="font-size:16px;display:block;margin-bottom:12px">本专业岗位群</b>
+            ${groups.map((gid) => {
+              const g = IDX.group[gid] || {};
+              const js = DB.base.jobs.filter((j) => j.group === gid && !j.general);
+              const gp = js.length ? Math.round(A.avg(js.map((j) => Q.jobMatch(j.id, ME)))) : 0;
+              return `<div style="margin-bottom:14px">
+                <div class="between" style="font-size:14px;margin-bottom:5px">
+                  <span>${esc(g.name)}</span>
+                  <b style="color:${gp >= 80 ? 'var(--jade)' : 'var(--brand)'}">${gp}%</b>
+                </div>
+                <div class="bar"><i style="width:${gp}%;background:${gp >= 80 ? 'var(--jade)' : 'var(--brand)'}"></i></div>
+              </div>`;
+            }).join('')}
+          </div>
+
+          <div class="card" style="margin:12px 16px 20px;padding:16px">
+            <b style="font-size:16px;display:block;margin-bottom:12px">能力项明细</b>
+            ${(job.skills || []).map((r) => {
+              const sk = IDX.skill[r.skillId] || {};
+              const got = mal[r.skillId] || 0;
+              const ok = got >= r.target;
+              return `<div style="margin-bottom:13px">
+                <div class="between" style="font-size:14px;margin-bottom:4px">
+                  <span>${esc(sk.name)} <span class="tag" style="height:18px;font-size:11.5px">${esc(sk.dim)}</span></span>
+                  <span style="color:${ok ? 'var(--jade)' : 'var(--amber)'}"><b>${got}</b><span style="color:var(--ink-4)"> / ${r.target}</span></span>
+                </div>
+                <div class="bar"><i style="width:${clamp(got, 0, 100)}%;background:${ok ? 'var(--jade)' : 'var(--amber)'}"></i></div>
+              </div>`;
+            }).join('')}
+          </div>
+
+          <details class="fold">
+            <summary>分学期达成度 <span>仅作参考</span></summary>
+            <div style="padding:8px 16px 16px">
+              ${UI.lineChart({
+                labels: series.map((x) => 'S' + x.n),
+                series: [
+                  { name: '达成度', color: '#0a4e8b', area: true, label: true, data: series.map((x, i) => (i < 5 ? x.v : null)) },
+                  { name: '预测', color: '#7f9dbd', dashed: true, data: series.map((x, i) => (i >= 4 ? x.v : null)) },
+                ],
+                max: 100, min: 0, title: '分学期达成度',
+              })}
+              <p style="font-size:13px;color:var(--ink-4);line-height:1.7;margin-top:4px">S6 为预测值（虚线）；岗位总达成度为核心依据。</p>
+            </div>
+          </details>`;
+      }
+
+      else if (tab === 'trend') {
+        m.innerHTML = `
+          <div class="px" style="padding-top:12px">
+            <div class="stat3">
+              ${dims.map((d, i) => `<div class="stat">
+                <span>${esc(d.key)}</span>
+                <b style="color:${['var(--brand)', 'var(--jade)', 'var(--amber)'][i]}">${d.value}</b>
+                <i style="color:var(--jade)">+${d.value - trend[0].dims[i]}</i>
+              </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="card" style="margin:12px 16px;padding:16px">
+            <div class="between" style="margin-bottom:6px">
+              <b style="font-size:16px">各维度成长趋势</b>
+              <div class="rowf" style="gap:10px">
+                ${dims.map((d, i) => `<span class="rowf" style="gap:3px;font-size:12px;color:var(--ink-3)">
+                  <span style="width:8px;height:8px;border-radius:2px;background:${['#0a4e8b', '#0f7f6b', '#c08a2e'][i]}"></span>${esc(d.key)}</span>`).join('')}
+              </div>
+            </div>
+            ${UI.lineChart({
+              labels: trend.map((x) => 'S' + x.n),
+              series: dims.map((d, i) => ({
+                name: d.key, color: ['#0a4e8b', '#0f7f6b', '#c08a2e'][i],
+                data: trend.map((x) => x.dims[i]),
+              })),
+              max: 100, min: 30, title: '能力趋势',
+            })}
+          </div>
+
+          <div class="card" style="margin:12px 16px 20px;padding:16px">
+            <b style="font-size:16px;display:block;margin-bottom:4px">当前能力画像</b>
+            <div style="display:flex;justify-content:center">
+              ${UI.radarChart({
+                size: 216,
+                data: dims.map((d) => ({ label: d.key, value: d.value })),
+                color: '#0a4e8b',
+              })}
+            </div>
+          </div>`;
+      }
+
+      else {
+        m.innerHTML = `
+          <div class="px" style="padding-top:12px">
+            <div class="stat2">
+              <div class="stat"><span>我的达成度</span><b>${total}%</b></div>
+              <div class="stat"><span>同专业平均</span><b>${majorAvg}%</b></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin:12px 16px;padding:16px">
+            <b style="font-size:16px;display:block;margin-bottom:12px">与全国同专业对比</b>
+            ${dims.map((d) => {
+              const n = nat[d.key];
+              const diff = d.value - n;
+              return `<div style="margin-bottom:12px">
+                <div class="between" style="font-size:14px;margin-bottom:4px">
+                  <span>${esc(d.key)}</span>
+                  <b style="color:${diff >= 0 ? 'var(--jade)' : 'var(--wine)'}">${diff >= 0 ? '+' : ''}${diff}</b>
+                </div>
+                <div style="position:relative">
+                  <div class="bar"><i style="width:${d.value}%"></i></div>
+                  <span style="position:absolute;left:${n}%;top:-3px;width:2px;height:11px;background:var(--ink-2);border-radius:1px"></span>
+                </div>
+              </div>`;
+            }).join('')}
+            <p style="font-size:13px;color:var(--ink-4);margin-top:4px">竖线为全国同专业平均值</p>
+          </div>
+
+          <div class="card" style="margin:12px 16px 20px;padding:16px">
+            <b style="font-size:16px;display:block;margin-bottom:12px">本校达成度区间分布</b>
+            ${UI.barChart({ data: bdata, max: Math.max.apply(null, bdata.map((x) => x.value)) || 1 })}
+            <p style="font-size:13px;color:var(--ink-4);margin-top:4px">按每位学生所选目标岗位折算</p>
+          </div>`;
+      }
+    }
+
+    mount(html, {
+      title: '能力画像',
+      after() {
+        paint();
+        $('#ptabs').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-t]');
+          if (!b) return;
+          tab = b.dataset.t;
+          $$('#ptabs button').forEach((x) => x.classList.toggle('on', x === b));
+          paint();
+        });
+      },
+    });
+  });
+
+  global.PagesA = { mount, commentSheet, cmtUser, cmtItem };
+})(window);

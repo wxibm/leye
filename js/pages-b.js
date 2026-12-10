@@ -887,35 +887,34 @@
       return { sem, list };
     });
 
-    /* 平铺表格：学期列纵向合并（每组一个容器，学期占整列） */
+    /* 按学期分组（可折叠），最新在上 */
     const tableHTML = () => {
       if (!works.length) return UI.empty('暂无公开成果', '', 'grid');
-      const groups = bySemester.map((g) => `<div class="gt-grp">
-        <span class="gt-sem">${esc(g.sem || '—')}</span>
-        <div class="gt-rows">
-          ${g.list.map((w) => {
-            const st = IDX.student[w.studentId] || {};
-            const tcls = w.type === '专业技能' ? 'tp--skill' : w.type === '综合素养' ? 'tp--soc' : 'tp--sp';
-            const tlabel = w.type === '专业技能' ? '技能' : w.type === '综合素养' ? '素养' : '专长';
-            return `<div class="gt-row">
-              <a class="gt-stu" href="#/space/${st.id}" data-link>${esc(st.name || '')}</a>
-              <span class="gt-tp ${tcls}">${tlabel}</span>
-              <a class="gt-work" href="#/work/${w.id}" data-link>${esc(w.title)}</a>
-              <span class="gt-st">${empTag(st.employed)}</span>
-            </div>`;
-          }).join('')}
-        </div>
-      </div>`).join('');
-      return `<div class="px"><div class="card gt">
-        <div class="gt-hd">
-          <span class="gt-sem">学期</span>
-          <span class="gt-stu">学生</span>
-          <span class="gt-tp">类型</span>
-          <span class="gt-work">成果</span>
-          <span class="gt-st">状态</span>
-        </div>
-        ${groups}
-      </div></div>`;
+      return `<div class="px">${bySemester.map((g, gi) => {
+        const open = gi === 0;
+        return `<div class="gsec${open ? ' on' : ''}">
+          <button class="gsec__hd">
+            <b>${esc(g.sem || '—')} 学期</b>
+            <em>${g.list.length} 件</em>
+            ${icon('chevron', 'ico', 14)}
+          </button>
+          <div class="gsec__bd">
+            <div class="card gt">
+              ${g.list.map((w) => {
+                const st = IDX.student[w.studentId] || {};
+                const tcls = w.type === '专业技能' ? 'tp--skill' : w.type === '综合素养' ? 'tp--soc' : 'tp--sp';
+                const tlabel = w.type === '专业技能' ? '技能' : w.type === '综合素养' ? '素养' : '专长';
+                return `<div class="gt-row">
+                  <a class="gt-stu" href="#/space/${st.id}" data-link>${esc(st.name || '')}</a>
+                  <span class="gt-tp ${tcls}">${tlabel}</span>
+                  <a class="gt-work" href="#/work/${w.id}" data-link>${esc(w.title)}</a>
+                  <span class="gt-st">${empTag(st.employed)}</span>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
     };
 
     const html = `
@@ -952,6 +951,9 @@
           $('#fbtn').textContent = on ? '已关注' : '关注';
           Toast.show(on ? '已关注' : '已取消关注');
         });
+        $$('.gsec__hd').forEach((h) => h.addEventListener('click', () => {
+          h.closest('.gsec').classList.toggle('on');
+        }));
       },
     });
   });

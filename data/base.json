@@ -156,6 +156,42 @@
       "type": "本科",
       "logo": "assets/img/schools/school-01.svg",
       "intro": "天津科技大学位于天津市。"
+    },
+    {
+      "id": "SCH02",
+      "name": "无锡科技职业学院",
+      "short": "无锡科技职业学院",
+      "city": "无锡市",
+      "type": "高职",
+      "logo": "assets/img/logos/logo-02.svg",
+      "intro": "无锡市人民政府举办的全日制公办高职院校，江苏省示范性高职院校，聚焦物联网、智能制造与数字媒体类专业群。"
+    },
+    {
+      "id": "SCH03",
+      "name": "无锡商业职业技术学院",
+      "short": "无锡商业职业技术学院",
+      "city": "无锡市",
+      "type": "高职",
+      "logo": "assets/img/logos/logo-04.svg",
+      "intro": "江苏省属公办高职院校，以商贸流通、数字商务与智能装备为特色，国家优质专科高等职业院校。"
+    },
+    {
+      "id": "SCH04",
+      "name": "无锡工艺职业技术学院",
+      "short": "无锡工艺职业技术学院",
+      "city": "无锡市",
+      "type": "高职",
+      "logo": "assets/img/logos/logo-05.svg",
+      "intro": "以工艺美术、艺术设计与陶瓷技艺为特色的公办高职院校，坐落于宜兴，注重传统工艺与数字设计融合。"
+    },
+    {
+      "id": "SCH05",
+      "name": "无锡南洋职业技术学院",
+      "short": "无锡南洋职业技术学院",
+      "city": "无锡市",
+      "type": "高职",
+      "logo": "assets/img/logos/logo-06.svg",
+      "intro": "民办全日制高职院校，开设艺术设计、影视传媒、信息技术等专业，强调产教融合与项目化教学。"
     }
   ],
   "majors": [
@@ -560,7 +596,9 @@
         "计算机应用技术"
       ],
       "partnerCompanies": [
-        "COM07"
+        "COM10",
+        "COM07",
+        "COM15"
       ]
     },
     {
@@ -580,7 +618,9 @@
         "数字媒体艺术设计"
       ],
       "partnerCompanies": [
-        "COM02"
+        "COM12",
+        "COM02",
+        "COM03"
       ]
     },
     {
@@ -600,7 +640,9 @@
         "数字媒体艺术设计"
       ],
       "partnerCompanies": [
-        "COM03"
+        "COM13",
+        "COM03",
+        "COM19"
       ]
     },
     {
@@ -609,7 +651,21 @@
       "schoolId": "SCH05",
       "teacherId": "T04",
       "credit": 4,
-      "intro": "完成一套 VI 系统，含标志、色彩、字体与应用延展。"
+      "intro": "完成一套 VI 系统，含标志、色彩、字体与应用延展。",
+      "hours": 64,
+      "hoursLecture": 28,
+      "hoursPractice": 36,
+      "category": "专业核心课",
+      "assess": "考查",
+      "majors": [
+        "视觉传达设计",
+        "数字媒体艺术设计"
+      ],
+      "partnerCompanies": [
+        "COM12",
+        "COM02",
+        "COM03"
+      ]
     },
     {
       "id": "C05",
@@ -628,7 +684,9 @@
         "物联网应用技术"
       ],
       "partnerCompanies": [
-        "COM08"
+        "COM17",
+        "COM11",
+        "COM18"
       ]
     },
     {
@@ -637,7 +695,21 @@
       "schoolId": "SCH02",
       "teacherId": "T06",
       "credit": 3,
-      "intro": "以数据获取、清洗、可视化为链路，完成一则数据报道。"
+      "intro": "以数据获取、清洗、可视化为链路，完成一则数据报道。",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "category": "专业（群）课程",
+      "assess": "考查",
+      "majors": [
+        "影视多媒体技术",
+        "数字媒体艺术设计"
+      ],
+      "partnerCompanies": [
+        "COM13",
+        "COM03",
+        "COM19"
+      ]
     },
     {
       "id": "C07",
@@ -655,10 +727,1507 @@
         "软件技术"
       ],
       "partnerCompanies": [
+        "COM10",
         "COM07",
-        "COM08"
+        "COM15"
       ],
       "intro": "本课程面向移动互联网应用开发岗位，聚焦移动端 Web 页面的设计与实现。课程系统讲授移动端适配方案、响应式布局、触摸交互、性能优化等核心技术，并结合 Vue/React 等主流框架的组件化开发思想，训练学生构建高性能、跨设备的移动 Web 应用。课程采用「企业真实项目导入」的教学模式，与无锡文思海辉、朗新科技等本地企业合作开发教学案例，使学习内容与产业需求紧密对接。课程强调实践，要求学生以小组协作方式完成一个完整的移动端项目，从需求调研、原型设计、编码实现到上线部署全流程参与。期末以项目答辩形式考核，重点考察学生的工程实践能力、团队协作能力与技术文档撰写能力，为学生进入前端开发、移动应用开发等岗位打下坚实基础。"
+    },
+    {
+      "id": "C100",
+      "name": "网络安全技术",
+      "schoolId": "SCH01",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [
+        "信息安全技术应用"
+      ],
+      "partnerCompanies": [
+        "COM16",
+        "COM07",
+        "COM10"
+      ],
+      "intro": "本课程面向信息安全技术应用专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C101",
+      "name": "光电子技术",
+      "schoolId": "SCH01",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [
+        "光电信息科学与工程"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向光电信息科学与工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C102",
+      "name": "嵌入式系统设计",
+      "schoolId": "SCH01",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "嵌入式技术应用"
+      ],
+      "partnerCompanies": [
+        "COM14",
+        "COM17",
+        "COM04"
+      ],
+      "intro": "本课程面向嵌入式技术应用专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C103",
+      "name": "半导体器件物理",
+      "schoolId": "SCH01",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [
+        "微电子科学与工程"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向微电子科学与工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C104",
+      "name": "物联网系统设计",
+      "schoolId": "SCH01",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C105",
+      "name": "数字电路与系统",
+      "schoolId": "SCH01",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C106",
+      "name": "电子材料与器件",
+      "schoolId": "SCH01",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [
+        "电子科学与技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子科学与技术专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C107",
+      "name": "通信原理",
+      "schoolId": "SCH01",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C108",
+      "name": "数字电路与系统",
+      "schoolId": "SCH07",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C109",
+      "name": "通信原理",
+      "schoolId": "SCH07",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C110",
+      "name": "物联网系统设计",
+      "schoolId": "SCH08",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C111",
+      "name": "通信原理",
+      "schoolId": "SCH08",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C112",
+      "name": "专业综合实践",
+      "schoolId": "SCH21",
+      "category": "专业（群）课程",
+      "assess": "考查",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [],
+      "partnerCompanies": [
+        "COM20",
+        "COM04",
+        "COM15"
+      ],
+      "intro": "本课程面向相关专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C113",
+      "name": "物联网系统设计",
+      "schoolId": "SCH21",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C114",
+      "name": "通信原理",
+      "schoolId": "SCH21",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C115",
+      "name": "专业综合实践",
+      "schoolId": "SCH22",
+      "category": "专业（群）课程",
+      "assess": "考查",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [],
+      "partnerCompanies": [
+        "COM20",
+        "COM04",
+        "COM15"
+      ],
+      "intro": "本课程面向相关专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C116",
+      "name": "物联网系统设计",
+      "schoolId": "SCH22",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C117",
+      "name": "通信原理",
+      "schoolId": "SCH22",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C118",
+      "name": "专业综合实践",
+      "schoolId": "SCH23",
+      "category": "专业（群）课程",
+      "assess": "考查",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [],
+      "partnerCompanies": [
+        "COM20",
+        "COM04",
+        "COM15"
+      ],
+      "intro": "本课程面向相关专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C119",
+      "name": "物联网系统设计",
+      "schoolId": "SCH23",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C120",
+      "name": "通信原理",
+      "schoolId": "SCH23",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C121",
+      "name": "专业综合实践",
+      "schoolId": "SCH24",
+      "category": "专业（群）课程",
+      "assess": "考查",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [],
+      "partnerCompanies": [
+        "COM20",
+        "COM04",
+        "COM15"
+      ],
+      "intro": "本课程面向相关专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C122",
+      "name": "物联网系统设计",
+      "schoolId": "SCH24",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C123",
+      "name": "通信原理",
+      "schoolId": "SCH24",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C124",
+      "name": "专业综合实践",
+      "schoolId": "SCH25",
+      "category": "专业（群）课程",
+      "assess": "考查",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [],
+      "partnerCompanies": [
+        "COM20",
+        "COM04",
+        "COM15"
+      ],
+      "intro": "本课程面向相关专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C125",
+      "name": "物联网系统设计",
+      "schoolId": "SCH25",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C126",
+      "name": "通信原理",
+      "schoolId": "SCH25",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C127",
+      "name": "专业综合实践",
+      "schoolId": "SCH26",
+      "category": "专业（群）课程",
+      "assess": "考查",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [],
+      "partnerCompanies": [
+        "COM20",
+        "COM04",
+        "COM15"
+      ],
+      "intro": "本课程面向相关专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C128",
+      "name": "物联网系统设计",
+      "schoolId": "SCH26",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C129",
+      "name": "通信原理",
+      "schoolId": "SCH26",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C130",
+      "name": "专业综合实践",
+      "schoolId": "SCH27",
+      "category": "专业（群）课程",
+      "assess": "考查",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [],
+      "partnerCompanies": [
+        "COM20",
+        "COM04",
+        "COM15"
+      ],
+      "intro": "本课程面向相关专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C131",
+      "name": "物联网系统设计",
+      "schoolId": "SCH27",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C132",
+      "name": "通信原理",
+      "schoolId": "SCH27",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C133",
+      "name": "专业综合实践",
+      "schoolId": "SCH28",
+      "category": "专业（群）课程",
+      "assess": "考查",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [],
+      "partnerCompanies": [
+        "COM20",
+        "COM04",
+        "COM15"
+      ],
+      "intro": "本课程面向相关专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C134",
+      "name": "物联网系统设计",
+      "schoolId": "SCH28",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C135",
+      "name": "通信原理",
+      "schoolId": "SCH28",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C136",
+      "name": "专业综合实践",
+      "schoolId": "SCH29",
+      "category": "专业（群）课程",
+      "assess": "考查",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [],
+      "partnerCompanies": [
+        "COM20",
+        "COM04",
+        "COM15"
+      ],
+      "intro": "本课程面向相关专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C137",
+      "name": "物联网系统设计",
+      "schoolId": "SCH29",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C138",
+      "name": "通信原理",
+      "schoolId": "SCH29",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C139",
+      "name": "专业综合实践",
+      "schoolId": "SCH30",
+      "category": "专业（群）课程",
+      "assess": "考查",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [],
+      "partnerCompanies": [
+        "COM20",
+        "COM04",
+        "COM15"
+      ],
+      "intro": "本课程面向相关专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C140",
+      "name": "物联网系统设计",
+      "schoolId": "SCH30",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C141",
+      "name": "通信原理",
+      "schoolId": "SCH30",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C142",
+      "name": "专业综合实践",
+      "schoolId": "SCH31",
+      "category": "专业（群）课程",
+      "assess": "考查",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [],
+      "partnerCompanies": [
+        "COM20",
+        "COM04",
+        "COM15"
+      ],
+      "intro": "本课程面向相关专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C143",
+      "name": "物联网系统设计",
+      "schoolId": "SCH31",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C144",
+      "name": "通信原理",
+      "schoolId": "SCH31",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C145",
+      "name": "专业综合实践",
+      "schoolId": "SCH32",
+      "category": "专业（群）课程",
+      "assess": "考查",
+      "hours": 48,
+      "hoursLecture": 24,
+      "hoursPractice": 24,
+      "credit": 3,
+      "majors": [],
+      "partnerCompanies": [
+        "COM20",
+        "COM04",
+        "COM15"
+      ],
+      "intro": "本课程面向相关专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C146",
+      "name": "物联网系统设计",
+      "schoolId": "SCH32",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网工程"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C147",
+      "name": "通信原理",
+      "schoolId": "SCH32",
+      "category": "专业核心课",
+      "assess": "考试",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "通信工程"
+      ],
+      "partnerCompanies": [
+        "COM10",
+        "COM07",
+        "COM17"
+      ],
+      "intro": "本课程面向通信工程专业学生的能力培养，围绕核心知识与实践技能展开教学，通过项目化任务训练学生的工程实践能力与职业素养，期末以作品与答辩形式综合考核。"
+    },
+    {
+      "id": "C200",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH09",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C201",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH10",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C202",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH09",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C203",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH10",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C204",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH22",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C205",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH21",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C206",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH21",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C207",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH22",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C208",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH24",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C209",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH23",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C210",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH23",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C211",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH24",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C212",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH26",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C213",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH25",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C214",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH25",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C215",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH26",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C216",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH28",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C217",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH27",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C218",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH27",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C219",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH28",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C220",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH30",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C221",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH29",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C222",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH29",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C223",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH30",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C224",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH32",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C225",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH31",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C226",
+      "name": "物联网应用技术项目实践",
+      "schoolId": "SCH31",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "物联网应用技术"
+      ],
+      "partnerCompanies": [
+        "COM09",
+        "COM18",
+        "COM07"
+      ],
+      "intro": "本课程面向物联网应用技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
+    },
+    {
+      "id": "C227",
+      "name": "电子信息工程技术项目实践",
+      "schoolId": "SCH32",
+      "category": "专业核心课",
+      "assess": "考查",
+      "hours": 64,
+      "hoursLecture": 32,
+      "hoursPractice": 32,
+      "credit": 4,
+      "majors": [
+        "电子信息工程技术"
+      ],
+      "partnerCompanies": [
+        "COM17",
+        "COM11",
+        "COM18"
+      ],
+      "intro": "本课程面向电子信息工程技术专业学生开设，围绕专业核心能力组织教学内容，通过项目化任务与真实案例训练学生的实践能力，期末以作品与答辩形式考核。"
     }
   ],
   "teachers": [
@@ -1294,6 +2863,202 @@
         "省级工程研究中心"
       ],
       "isPartner": true
+    },
+    {
+      "id": "COM09",
+      "name": "无锡感知物联网科技有限公司",
+      "short": "感知物联",
+      "logo": "assets/img/logos/logo-01.svg",
+      "industry": "物联网",
+      "size": "300-499 人",
+      "city": "无锡市",
+      "verified": true,
+      "followers": 300,
+      "site": "www.e6849f-demo.com",
+      "intro": "专注工业物联网感知层与边缘计算网关研发，为制造企业提供设备联网与数据采集解决方案。",
+      "honors": [
+        "高新技术企业",
+        "专精特新企业"
+      ]
+    },
+    {
+      "id": "COM10",
+      "name": "苏州云脉软件技术有限公司",
+      "short": "云脉软件",
+      "logo": "assets/img/logos/logo-02.svg",
+      "industry": "信息技术服务",
+      "size": "200-499 人",
+      "city": "苏州市",
+      "verified": true,
+      "followers": 437,
+      "site": "www.e4ba91-demo.com",
+      "intro": "从事企业级 SaaS 与移动应用开发，服务零售、物流行业的数字化改造项目。",
+      "honors": [
+        "高新技术企业",
+        "双软认证"
+      ]
+    },
+    {
+      "id": "COM11",
+      "name": "南京星河半导体有限公司",
+      "short": "星河半导体",
+      "logo": "assets/img/logos/logo-03.svg",
+      "industry": "集成电路",
+      "size": "500-999 人",
+      "city": "南京市",
+      "verified": true,
+      "followers": 574,
+      "site": "www.e6989f-demo.com",
+      "intro": "聚焦电源管理与模拟芯片设计，产品应用于消费电子与工业控制领域。",
+      "honors": [
+        "高新技术企业",
+        "专精特新企业"
+      ]
+    },
+    {
+      "id": "COM12",
+      "name": "上海光合数字创意有限公司",
+      "short": "光合数字",
+      "logo": "assets/img/logos/logo-04.svg",
+      "industry": "设计服务",
+      "size": "100-299 人",
+      "city": "上海市",
+      "verified": true,
+      "followers": 711,
+      "site": "www.e58589-demo.com",
+      "intro": "提供品牌视觉与数字体验设计服务，客户覆盖快消、汽车与文旅行业。",
+      "honors": [
+        "双软认证"
+      ]
+    },
+    {
+      "id": "COM13",
+      "name": "杭州映画影视制作有限公司",
+      "short": "映画影视",
+      "logo": "assets/img/logos/logo-05.svg",
+      "industry": "文化传媒",
+      "size": "50-99 人",
+      "city": "杭州市",
+      "verified": true,
+      "followers": 848,
+      "site": "www.e698a0-demo.com",
+      "intro": "从事影视后期、广告片与短视频内容制作，拥有完整的调色与特效团队。",
+      "honors": [
+        "高新技术企业"
+      ]
+    },
+    {
+      "id": "COM14",
+      "name": "深圳智造未来机器人有限公司",
+      "short": "智造未来",
+      "logo": "assets/img/logos/logo-06.svg",
+      "industry": "智能制造",
+      "size": "1000 人以上",
+      "city": "深圳市",
+      "verified": true,
+      "followers": 985,
+      "site": "www.e699ba-demo.com",
+      "intro": "研发工业机器人与自动化产线，为 3C 制造与新能源行业提供智能装备。",
+      "honors": [
+        "上市企业",
+        "高新技术企业"
+      ]
+    },
+    {
+      "id": "COM15",
+      "name": "北京数知科技有限公司",
+      "short": "数知科技",
+      "logo": "assets/img/logos/logo-01.svg",
+      "industry": "人工智能",
+      "size": "500-999 人",
+      "city": "北京市",
+      "verified": true,
+      "followers": 1122,
+      "site": "www.e695b0-demo.com",
+      "intro": "专注计算机视觉与知识图谱技术，产品用于内容审核与智能客服场景。",
+      "honors": [
+        "高新技术企业",
+        "独角兽企业"
+      ]
+    },
+    {
+      "id": "COM16",
+      "name": "广州锐视网络安全技术有限公司",
+      "short": "锐视安全",
+      "logo": "assets/img/logos/logo-02.svg",
+      "industry": "信息安全",
+      "size": "100-299 人",
+      "city": "广州市",
+      "verified": true,
+      "followers": 359,
+      "site": "www.e99490-demo.com",
+      "intro": "提供渗透测试、等保测评与安全运营服务，服务政务与金融客户。",
+      "honors": [
+        "高新技术企业",
+        "涉密资质"
+      ]
+    },
+    {
+      "id": "COM17",
+      "name": "天津精工电子有限公司",
+      "short": "精工电子",
+      "logo": "assets/img/logos/logo-03.svg",
+      "industry": "电子信息",
+      "size": "1000 人以上",
+      "city": "天津市",
+      "verified": true,
+      "followers": 496,
+      "site": "www.e7b2be-demo.com",
+      "intro": "从事电子测量仪器与工业控制模块的设计制造，产品出口 30 余个国家。",
+      "honors": [
+        "专精特新企业"
+      ]
+    },
+    {
+      "id": "COM18",
+      "name": "无锡灵动光电科技有限公司",
+      "short": "灵动光电",
+      "logo": "assets/img/logos/logo-04.svg",
+      "industry": "光电子",
+      "size": "100-299 人",
+      "city": "无锡市",
+      "verified": true,
+      "followers": 633,
+      "site": "www.e781b5-demo.com",
+      "intro": "研发光学镜头与激光测距模组，配套工业检测与智能驾驶领域。",
+      "honors": [
+        "高新技术企业"
+      ]
+    },
+    {
+      "id": "COM19",
+      "name": "成都新媒互动科技有限公司",
+      "short": "新媒互动",
+      "logo": "assets/img/logos/logo-05.svg",
+      "industry": "文化传媒",
+      "size": "50-99 人",
+      "city": "成都市",
+      "verified": true,
+      "followers": 770,
+      "site": "www.e696b0-demo.com",
+      "intro": "提供新媒体内容运营与社交电商服务，运营多个百万级粉丝账号。",
+      "honors": []
+    },
+    {
+      "id": "COM20",
+      "name": "武汉云上教育科技有限公司",
+      "short": "云上教育",
+      "logo": "assets/img/logos/logo-06.svg",
+      "industry": "在线教育",
+      "size": "200-499 人",
+      "city": "武汉市",
+      "verified": true,
+      "followers": 907,
+      "site": "www.e4ba91-demo.com",
+      "intro": "从事职业能力培训平台建设，与多所高职院校共建数字化课程资源。",
+      "honors": [
+        "高新技术企业"
+      ]
     }
   ],
   "jobs": [

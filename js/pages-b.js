@@ -4,7 +4,7 @@
 (function (global) {
   'use strict';
   const A = global.App, UI = global.UI;
-  const { icon, esc, Q, Store, IDX, DB, route, $, $$, Toast, Sheet, num, fmtDate, relTime, pct, clamp, empTag } = A;
+  const { icon, esc, Q, Store, IDX, DB, route, $, $$, Toast, Sheet, num, fmtDate, relTime, pct, clamp, empTag, jobName } = A;
   const ME = 'S01';
 
   function mount(html, opts) {
@@ -405,11 +405,15 @@
         </div>
 
         <div class="card" style="margin:11px 14px;padding:14px">
-          <b style="font-size:13.5px;display:block;margin-bottom:4px">毕业去向意向</b>
-          <p style="font-size:11.5px;color:var(--ink-4);margin-bottom:9px;line-height:1.5">本人规划，非实际结果</p>
-          <div class="rowf" style="gap:7px;flex-wrap:wrap">
-            <span class="tag tag--b">${esc(Store.s.intent || s.intent)}</span>
-            <span class="tag">${esc(job.name || '')}</span>
+          <div class="cv-duo">
+            <div class="cv-duo__i">
+              <span>毕业去向</span>
+              <b>${esc(Store.s.intent || s.intent || '—')}</b>
+            </div>
+            <div class="cv-duo__i">
+              <span>意向岗位</span>
+              <b>${esc(jobName(job.name) || '—')}</b>
+            </div>
           </div>
         </div>
 
@@ -434,7 +438,9 @@
               <div class="cv-p__sub">
                 <span>${esc(w.semester || '—')}</span>
                 <i>·</i>
-                <span>${esc(mid(w))}</span>
+                ${w.courseId && IDX.course[w.courseId]
+                  ? `<a class="cv-clink" href="#/course/${esc(w.courseId)}" data-link>${esc(IDX.course[w.courseId].name)}</a>`
+                  : `<span>${esc(mid(w))}</span>`}
                 <i>·</i>
                 ${w.teacherId
                   ? `<a href="#/teacher/${w.teacherId}" data-link>${esc(tc.name || '—')}</a>`
@@ -443,16 +449,21 @@
             </div>`;
           };
 
-          /* 综合素养：沿用原表格 */
+          /* 综合素养：两行卡片，与专业能力一致 */
           const row = (w, mid) => {
             const tc = IDX.teacher[w.teacherId] || {};
-            return `<div class="cv-tr">
-              <span class="cv-sem">${esc(w.semester || '—')}</span>
-              <a class="cv-name" href="#/work/${w.id}" data-link>${esc(w.title)}</a>
-              <span class="cv-mid">${esc(mid(w))}</span>
-              ${w.teacherId
-                ? `<a class="cv-tch" href="#/teacher/${w.teacherId}" data-link>${esc(tc.name || '—')}</a>`
-                : `<span class="cv-tch">${esc(tc.name || '—')}</span>`}
+            return `<div class="cv-p">
+              <div class="cv-p__top">
+                <a class="cv-p__t" href="#/work/${w.id}" data-link>${esc(w.title)}</a>
+                <span class="cv-p__type">${esc(mid(w))}</span>
+              </div>
+              <div class="cv-p__sub">
+                <span>${esc(w.semester || '—')}</span>
+                <i>·</i>
+                ${w.teacherId
+                  ? `<a href="#/teacher/${w.teacherId}" data-link>${esc(tc.name || '—')}</a>`
+                  : `<span>${esc(tc.name || '—')}</span>`}
+              </div>
             </div>`;
           };
           /* 专业技能累计时长（小时） */
@@ -463,6 +474,10 @@
               <b>专业能力</b>
               <em>${prof.length} 项 · 累计 ${profHours} 小时</em>
             </div>
+            <div class="cv-pth">
+              <span>成果名称</span>
+              <span>时长</span>
+            </div>
             <div class="cv-plist">
               ${prof.length ? prof.map((w) => rowProf(w, courseOf)).join('') : '<div class="cv-empty">暂无</div>'}
             </div>
@@ -470,25 +485,15 @@
 
           <div class="cv-sec">
             <div class="cv-sec__hd"><b>综合素养</b><em>${soc.length} 项</em></div>
-            <div class="cv-tbl">
-              <div class="cv-th">
-                <span class="cv-sem">学期</span>
-                <span class="cv-name">成果名称</span>
-                <span class="cv-mid">成果类型</span>
-                <span class="cv-tch">指导教师</span>
-              </div>
+            <div class="cv-pth">
+              <span>成果名称</span>
+              <span>类型</span>
+            </div>
+            <div class="cv-plist">
               ${soc.length ? soc.map((w) => row(w, typeOf)).join('') : '<div class="cv-empty">暂无</div>'}
             </div>
           </div>`;
         })()}
-
-        ${works.some((w) => w.endorsed) ? `<div class="card" style="margin:11px 14px;padding:14px;border-color:var(--brand-line);background:var(--brand-pale)">
-          <div class="rowf" style="gap:6px;margin-bottom:6px">
-            <span style="color:var(--brand)">${icon('award')}</span>
-            <b style="font-size:13px;color:var(--brand)">教师就业推荐</b>
-          </div>
-          <p style="font-size:12px;line-height:1.75;color:var(--ink-2)">经 ${esc((IDX.teacher[s.teacherId] || {}).name || '')} 老师认定，该生已满足「${esc(job.name || '')}」岗位的核心能力要求，推荐进入面试环节。</p>
-        </div>` : ''}
 
         ${isMe ? `<div style="padding:14px 14px 24px">
           <button class="btn btn--blk btn--lg" id="regen">${icon('reload')}重新生成简历</button>
@@ -961,6 +966,132 @@
   /* ============================================================
      课程详情
      ============================================================ */
+  route('school/:id', (p) => {
+      const sc = IDX.school[p.id];
+      if (!sc) return;
+      const majors = DB.base.majors.filter((m) => m.schoolId === sc.id);
+      const works = (DB.works.works || []).filter((w) => w.schoolId === sc.id && w.status === 'approved');
+      const teachers = DB.base.teachers.filter((t) => t.schoolId === sc.id);
+
+      const html = `
+        ${UI.head({ back: true, title: '学校简介' })}
+        <main class="main">
+          <div class="card" style="margin:12px 16px;padding:16px">
+            <div class="rowf" style="gap:12px;align-items:center">
+              <img src="${esc(sc.logo || '')}" alt="" style="width:46px;height:46px;border-radius:11px;object-fit:contain;background:var(--bg)">
+              <div style="flex:1 1 auto;min-width:0">
+                <h2 style="font-size:19px;font-weight:700;line-height:1.3">${esc(sc.name)}</h2>
+                <p style="font-size:12.5px;color:var(--ink-4);margin-top:3px">${esc(sc.city || '')} · ${esc(sc.type || '')}</p>
+              </div>
+            </div>
+            <div class="course-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+              <div class="course-grid__i"><span>所在城市</span><b>${esc((sc.city || '').replace('市', ''))}</b></div>
+              <div class="course-grid__i"><span>办学层次</span><b>${esc(sc.type || '—')}</b></div>
+              <div class="course-grid__i"><span>开设专业</span><b>${majors.length} 个</b></div>
+            </div>
+          </div>
+
+          <div class="sec"><h3>学校介绍</h3></div>
+          <div class="px">
+            <div class="card" style="padding:16px">
+              <p class="course-intro">${esc(sc.intro || '暂无学校介绍。')}</p>
+            </div>
+          </div>
+
+          ${majors.length ? `<div class="sec"><h3>开设专业<em>${majors.length} 个</em></h3></div>
+          <div class="px">
+            <div class="card cv-plist" style="padding:0 2px">
+              ${majors.map((m) => `<a class="cv-p" href="#/major/${esc(m.id)}" data-link>
+                <div class="cv-p__top">
+                  <span class="cv-p__t">${esc(m.name)}</span>
+                  <span class="cv-p__type">${esc(m.level || '')}</span>
+                </div>
+                <div class="cv-p__sub">
+                  <span>${esc(m.college || '')}</span>
+                  <i>·</i>
+                  <span>${m.years ? m.years + ' 年' : '—'}</span>
+                  <i>·</i>
+                  <span>${esc(m.category || m.discipline || '')}</span>
+                </div>
+              </a>`).join('')}
+            </div>
+          </div>` : ''}
+
+          ${teachers.length ? `<div class="sec"><h3>本校教师<em>${teachers.length} 位</em></h3></div>
+          <div class="px">
+            <div class="card" style="padding:0 2px">
+              ${teachers.slice(0, 8).map((t) => `<a class="cell" href="#/teacher/${esc(t.id)}" data-link>
+                <img src="${esc(t.avatar || '')}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--bg)">
+                <div class="cell__b"><b>${esc(t.name)}</b><span>${esc(t.title || '')} · ${esc((t.majors || []).join('、') || t.dept || '')}</span></div>
+                <span class="cell__v">${icon('chevron')}</span>
+              </a>`).join('')}
+            </div>
+          </div>` : ''}
+
+          ${works.length ? `<div class="sec"><h3>本校成果<em>${works.length} 件</em></h3></div>
+          <div class="px" style="padding-bottom:24px">${UI.feed(works)}</div>` : ''}
+        </main>
+        ${UI.tabbar('home')}`;
+      mount(html, { title: sc.name });
+    });
+
+    route('major/:id', (p) => {
+      const mj = IDX.major[p.id];
+      if (!mj) return;
+      const sc = IDX.school[mj.schoolId] || {};
+      const courses = DB.base.courses.filter((c) => (c.majors || []).includes(mj.name) && c.schoolId === mj.schoolId);
+      const works = (DB.works.works || []).filter((w) => w.majorId === mj.id && w.status === 'approved');
+
+      const html = `
+        ${UI.head({ back: true, title: '专业简介' })}
+        <main class="main">
+          <div class="card" style="margin:12px 16px;padding:16px">
+            <h2 style="font-size:19px;font-weight:700;line-height:1.3">${esc(mj.name)}</h2>
+            <p style="font-size:12.5px;color:var(--ink-4);margin-top:4px">
+              <a href="#/school/${esc(sc.id || '')}" data-link class="wd__clink">${esc(sc.name || '')}</a>
+              ${mj.college ? ` · ${esc(mj.college)}` : ''}
+            </p>
+            <div class="course-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+              <div class="course-grid__i"><span>专业代码</span><b>${esc(mj.code || '—')}</b></div>
+              <div class="course-grid__i"><span>培养层次</span><b>${esc(mj.level || '—')}</b></div>
+              <div class="course-grid__i"><span>学制</span><b>${mj.years ? mj.years + ' 年' : '—'}</b></div>
+            </div>
+            <div class="course-grid" style="margin-top:10px;padding-top:0;border-top:0">
+              <div class="course-grid__i"><span>学科门类</span><b>${esc(mj.discipline || '—')}</b></div>
+              <div class="course-grid__i" style="grid-column:span 2"><span>专业类别</span><b>${esc(mj.category || '—')}</b></div>
+            </div>
+          </div>
+
+          <div class="sec"><h3>专业介绍</h3></div>
+          <div class="px">
+            <div class="card" style="padding:16px">
+              <p class="course-intro">${esc(mj.intro || '暂无专业介绍。')}</p>
+            </div>
+          </div>
+
+          ${courses.length ? `<div class="sec"><h3>专业课程<em>${courses.length} 门</em></h3></div>
+          <div class="px">
+            <div class="card cv-plist" style="padding:0 2px">
+              ${courses.map((c) => `<a class="cv-p" href="#/course/${esc(c.id)}" data-link>
+                <div class="cv-p__top">
+                  <span class="cv-p__t">${esc(c.name)}</span>
+                  <span class="cv-p__type">${c.credit ? c.credit + ' 学分' : ''}</span>
+                </div>
+                <div class="cv-p__sub">
+                  <span>${esc(c.category || '')}</span>
+                  <i>·</i>
+                  <span>${c.hours ? c.hours + ' 学时' : '—'}</span>
+                </div>
+              </a>`).join('')}
+            </div>
+          </div>` : ''}
+
+          ${works.length ? `<div class="sec"><h3>专业成果<em>${works.length} 件</em></h3></div>
+          <div class="px" style="padding-bottom:24px">${UI.feed(works)}</div>` : ''}
+        </main>
+        ${UI.tabbar('home')}`;
+      mount(html, { title: mj.name });
+    });
   route('course/:id', (p) => {
     const c = IDX.course[p.id];
     if (!c) return;
@@ -970,20 +1101,32 @@
     const works = (DB.works.works || []).filter((w) => w.courseId === c.id && w.status === 'approved');
 
     const html = `
-      ${UI.head({ back: true, title: c.name })}
+      ${UI.head({ back: true, title: '课程简介' })}
       <main class="main">
         <div class="card" style="margin:12px 16px;padding:16px">
           <h2 style="font-size:19px;font-weight:700;line-height:1.35">${esc(c.name)}</h2>
-          <div class="rowf" style="gap:6px;margin-top:9px;flex-wrap:wrap">
-            ${c.category ? `<span class="tag tag--b">${esc(c.category)}</span>` : ''}
-            ${c.assess ? `<span class="tag">${esc(c.assess)}</span>` : ''}
-            ${c.credit ? `<span class="tag">${c.credit} 学分</span>` : ''}
-          </div>
-          <div class="course-meta">
-            ${c.hours ? `<div class="course-meta__r"><span>总学时</span><b>${c.hours} 学时${(c.hoursLecture || c.hoursPractice) ? `（授课 ${c.hoursLecture || 0} / 实践 ${c.hoursPractice || 0}）` : ''}</b></div>` : ''}
-            ${(c.majors && c.majors.length) ? `<div class="course-meta__r"><span>适用专业</span><b>${c.majors.map(esc).join('、')}</b></div>` : ''}
-            ${tc.id ? `<div class="course-meta__r"><span>开课教师</span><a href="#/teacher/${tc.id}" data-link>${esc(tc.name)}</a></div>` : ''}
-            ${sch.id ? `<div class="course-meta__r"><span>开课学院</span><b>${esc(sch.name)}</b></div>` : ''}
+          <div class="course-grid">
+            <div class="course-grid__i">
+              <span>开课学校</span>
+              <b>${esc(sch.name || '—')}</b>
+            </div>
+            <div class="course-grid__i">
+              <span>适用专业</span>
+              <b>${(c.majors && c.majors.length) ? c.majors.map(esc).join('、') : '—'}</b>
+            </div>
+            <div class="course-grid__i">
+              <span>课程性质</span>
+              ${c.category ? `<b>${esc(c.category)}</b>` : '<b>—</b>'}
+              ${c.assess ? `<em>${esc(c.assess)}</em>` : ''}
+            </div>
+            <div class="course-grid__i">
+              <span>学分</span>
+              <b>${c.credit ? c.credit + ' 学分' : '—'}</b>
+            </div>
+            <div class="course-grid__i">
+              <span>课时</span>
+              <b>${c.hours ? esc(c.hours + ' 学时') : '—'}</b>
+            </div>
           </div>
         </div>
 
@@ -1001,7 +1144,7 @@
           </div>
         </div>` : ''}
 
-        <div class="sec"><h2>课程介绍</h2></div>
+        <div class="sec"><h2>课程说明</h2></div>
         <div class="px">
           <div class="card" style="padding:16px">
             <p class="course-intro">${esc(c.intro || '暂无课程介绍。')}</p>
@@ -1009,7 +1152,29 @@
         </div>
 
         ${works.length ? `<div class="sec"><h2>相关成果<em>${works.length} 件</em></h2></div>
-        <div class="px" style="padding-bottom:24px">${UI.feed(works)}</div>` : ''}
+        <div class="px" style="padding-bottom:24px">
+          <div class="card co-works">
+            <div class="cw-th">
+              <span>成果名称</span>
+              <span>学期</span>
+            </div>
+            ${works.map((w) => {
+              const st = IDX.student[w.studentId] || {};
+              const tn = IDX.teacher[w.teacherId] || {};
+              return `<div class="cw-row">
+                <a class="cw-t" href="#/work/${w.id}" data-link>${esc(w.title)}</a>
+                <div class="cw-sub">
+                  <a class="cw-stu" href="#/space/${st.id}" data-link>${esc(st.name || '—')}</a>
+                  <i>·</i>
+                  ${w.teacherId && tn.id
+                    ? `<a class="cw-tch cw-tch--link" href="#/teacher/${esc(tn.id)}" data-link>${esc(tn.name || '—')}</a>`
+                    : `<span class="cw-tch">${esc(tn.name || '—')}</span>`}
+                  <em>${esc(w.semester || '—')}</em>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>` : ''}
       </main>
       ${UI.tabbar('home')}`;
     mount(html, { title: c.name });

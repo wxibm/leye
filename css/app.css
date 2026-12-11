@@ -1132,17 +1132,16 @@ a.wd__who:active { opacity: .65; }
 
 /* 第二排：学期 / 课程 / 制作时长 */
 .wd__line--meta {
-  margin-top: 8px; gap: 0; flex-wrap: nowrap;
-  font-size: 14px; color: var(--ink-4);
-  line-height: 1.55; min-width: 0; letter-spacing: -.1px;
+  margin-top: 7px; gap: 2px 11px; flex-wrap: wrap;
+  font-size: 12.5px; color: var(--ink-4);
+  line-height: 1.5; min-width: 0; letter-spacing: -.1px;
 }
 .wd__line--meta span {
   display: inline-flex; align-items: center; gap: 3px;
-  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: 0 0 auto; max-width: 100%;
+  white-space: nowrap;
 }
-.wd__line--meta span:first-child,
-.wd__line--meta span:last-child { flex: 0 0 auto; }
-.wd__line--meta span:not(:first-child):not(:last-child) { flex: 0 1 auto; }
+.wd__line--meta span > a { display: inline; }
 .wd__line--meta span + span { position: relative; padding-left: 8px; margin-left: 8px; }
 .wd__line--meta span + span::before {
   content: ''; position: absolute; left: 0; top: 50%; margin-top: -5px;
@@ -2128,7 +2127,7 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 .co-row svg { width: 14px; height: 14px; color: var(--ink-4); flex: 0 0 auto; }
 
 /* 成果详情：课程链接 */
-.wd__clink { color: var(--brand); font-weight: 500; }
+.wd__clink { display: inline; color: var(--brand); font-weight: 500; }
 
 /* 岗位卡：企业名可点 */
 .job__coname[data-co] { cursor: pointer; }
@@ -2308,3 +2307,124 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 
 /* 能力构成：无数据行置灰 */
 .pg-row--none > span, .pg-row--none > b { color: var(--ink-4); }
+
+/* 简历：毕业去向 / 意向岗位 */
+.cv-intent { display: flex; flex-direction: column; gap: 9px; }
+.cv-intent__r {
+  display: flex; align-items: baseline; gap: 10px;
+  font-size: 13.5px;
+}
+.cv-intent__r > span { flex: 0 0 auto; color: var(--ink-4); }
+.cv-intent__r > b { flex: 1 1 auto; min-width: 0; color: var(--ink); font-weight: 600; }
+
+/* 简历：课程链接 */
+.cv-clink { color: var(--brand); font-weight: 500; }
+
+/* 专业能力：两列表头（成果名称 / 时长） */
+.cv-pth {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 9px 14px 8px 14px;
+  background: var(--bg); border-bottom: 1px solid var(--line-2);
+  font-size: 14px; color: var(--ink-4);
+}
+.cv-pth > span:first-child { flex: 1 1 auto; min-width: 0; }
+.cv-pth > span:last-child { flex: 0 0 auto; }
+
+/* 简历：毕业去向 / 意向岗位 左右两块 */
+.cv-duo { display: flex; gap: 10px; }
+.cv-duo__i {
+  flex: 1 1 0; min-width: 0;
+  padding: 10px 11px 11px;
+  background: var(--bg); border-radius: 10px;
+}
+.cv-duo__i > span { display: block; font-size: 12px; color: var(--ink-4); }
+.cv-duo__i > b {
+  display: block; margin-top: 4px;
+  font-size: 14px; font-weight: 600; color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* 简历：素养行的类型标记（右侧） */
+.cv-p__type {
+  flex: 0 0 auto; font-size: 14px; color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* 课程简介：信息网格 */
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 8px; margin-top: 14px;
+  padding-top: 13px; border-top: 1px solid var(--line-2);
+}
+.course-grid__i { min-width: 0; }
+.course-grid__i > span {
+  display: block; font-size: 12px; color: var(--ink-4);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.course-grid__i > b {
+  display: block; margin-top: 3px;
+  font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.35;
+}
+/* 第 1 行两格：学校 / 适用专业 */
+.course-grid__i:nth-child(1),
+.course-grid__i:nth-child(2) { grid-column: span 1; }
+.course-grid__i:nth-child(2) { grid-column: span 2; }
+
+/* 课程成果：两行卡片 */
+.co-works { padding: 0 2px; }
+.cw-th {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 11px 14px 9px;
+  font-size: 14px; color: var(--ink-4);
+  background: var(--bg); border-bottom: 1px solid var(--line-2);
+}
+.cw-th > span:nth-child(1) { flex: 1 1 auto; min-width: 0; }
+.cw-th > span:nth-child(2) { flex: 0 0 auto; }
+.cw-row {
+  padding: 11px 12px; border-bottom: 1px solid var(--line-2);
+}
+.cw-row:last-child { border-bottom: 0; }
+.cw-row:active { background: var(--bg); }
+.cw-t {
+  display: block; font-size: 14px; font-weight: 500; color: var(--ink);
+  line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cw-sub {
+  display: flex; align-items: baseline; gap: 4px; margin-top: 4px;
+  font-size: 12px; color: var(--ink-4); line-height: 1.4;
+}
+.cw-stu { flex: 0 0 auto; color: var(--ink-2); max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cw-tch { flex: 0 0 auto; color: var(--ink-4); max-width: 34%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cw-sub > i { flex: 0 0 auto; font-style: normal; color: var(--ink-4); }
+.cw-sub > em {
+  flex: 0 0 auto; margin-left: auto; font-style: normal;
+  color: var(--ink-4); font-variant-numeric: tabular-nums;
+}
+
+/* 课程性质：考核方式第二行小字 */
+.course-grid__i > em {
+  display: block; margin-top: 2px;
+  font-style: normal; font-size: 12px; color: var(--ink-4);
+  line-height: 1.4;
+}
+
+/* 课程成果：指导教师可点击 */
+.cw-tch--link { color: var(--brand); }
+
+/* 成果详情：两行元信息（无图标） */
+.wd__line.wd__org {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 3px 8px;
+  margin-top: 8px; font-size: 13px; color: var(--ink-3);
+}
+.wd__org > i {
+  font-style: normal; color: var(--ink-4); opacity: .7;
+}
+.wd__line--meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 3px 8px;
+  margin-top: 5px; font-size: 12.5px; color: var(--ink-4);
+}
+.wd__line--meta > i {
+  font-style: normal; color: var(--ink-4); opacity: .7;
+}
+.wd__clink { display: inline; color: var(--brand); font-weight: 500; }

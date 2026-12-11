@@ -535,16 +535,18 @@
       <main class="main" style="padding-bottom:calc(64px + env(safe-area-inset-bottom))">
         <div class="wd__hd">
           <h1 class="wd__t">${esc(w.title)}</h1>
-          <div class="wd__line">
-            <a class="wd__who n--stu" href="#/space/${esc(st.id || '')}" data-link>${icon('user', 'ico', 13)}${esc(st.name || '')}</a>
-            ${t.name ? `<a class="wd__who n--tch" href="#/teacher/${esc(t.id || '')}" data-link>${icon('user', 'ico', 13)}${esc(t.name)}</a>` : ''}
-            <span class="wd__who">${icon('building', 'ico', 13)}${esc(sch.short || '')}${mj.college ? ` · ${esc(mj.college)}` : ''}</span>
+          <div class="wd__line wd__org">
+            <a class="wd__clink" href="#/school/${esc(w.schoolId || '')}" data-link>${esc(sch.name || '')}</a>
+            <i>·</i>
+            <a class="wd__clink" href="#/major/${esc(w.majorId || '')}" data-link>${esc(mj.name || '')}</a>
+            ${w.courseId && IDX.course[w.courseId] ? `<i>·</i><a class="wd__clink" href="#/course/${esc(w.courseId)}" data-link>${esc(IDX.course[w.courseId].name)}</a>` : ''}
           </div>
           <div class="wd__line wd__line--meta">
-            <span>学期：${esc(w.semester)}</span>
-            ${w.type === '专业技能' && w.courseId && IDX.course[w.courseId] ? `<span>课程：<a class="wd__clink" href="#/course/${esc(w.courseId)}" data-link>${esc(IDX.course[w.courseId].name)}</a></span>` : ''}
-            ${w.type === '综合素养' && w.socialType ? `<span>素养类型：${esc(w.socialType)}</span>` : ''}
-            ${w.type === '专业技能' && w.buildTime ? `<span>制作时长：${w.buildTime * 8} 小时</span>` : ''}
+            <a class="wd__clink" href="#/space/${esc(st.id || '')}" data-link>${esc(st.name || '')}</a>
+            ${t.name ? `<i>·</i><a class="wd__clink" href="#/teacher/${esc(t.id || '')}" data-link>${esc(t.name)}</a>` : ''}
+            ${w.semester ? `<i>·</i><span>${esc(w.semester)}</span>` : ''}
+            ${w.buildTime ? `<i>·</i><span>${w.buildTime * 8} 小时</span>` : ''}
+            ${w.teacherScore ? `<i>·</i><span>${w.teacherScore} 分</span>` : ''}
           </div>
         </div>
 

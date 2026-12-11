@@ -75,7 +75,7 @@
       return `<a class="rk" href="#/teacher/${t.id}" data-link>
         <div class="rk__l1">
           <b class="rk__n">${esc(t.name)}</b>
-          <span class="rk__sub">${esc(sch.name || '')} · ${esc(t.dept || '')}</span>
+          <span class="rk__sub">${esc(sch.name || '')} · ${esc((t.majors || []).join('、') || t.dept || '')}</span>
         </div>
         <div class="rk__l2">审核成果 ${cnt} 件 · 指导学生 ${t.students || 0} 人</div>
       </a>`;
@@ -116,7 +116,7 @@
   }
 
   route('', () => {
-    let state = { ch: 'recommend', type: 'all', sort: 'time', college: 'all', city: '' };
+    let state = { ch: 'recommend', type: 'all', sort: 'time', college: 'all', city: '', pickedSchools: null };
 
     const curCity = () => {
       if (state.city) return state.city;
@@ -133,9 +133,23 @@
       const main = $('#feedMain');
       if (!main) return;
 
-      /* 同步频道栏文字（「本市」显示当前城市名） */
+      /* 城市频道：初始化默认选中本校 */
+      if (state.ch === 'city' && !state.pickedSchools) {
+        const me0 = Q.me();
+        const has = (DB.works.works || []).some((w) => w.schoolId === me0.schoolId && w.status === 'approved');
+        state.pickedSchools = has ? [me0.schoolId] : [];
+      }
+
+      /* 同步频道栏文字（城市频道显示已选学校） */
       const chCity = $('#channels [data-ch="city"]');
-      if (chCity) chCity.textContent = String(curCity() || '').replace('市', '') || '本市';
+      if (chCity) {
+        const ids = state.pickedSchools || [];
+        if (!ids.length) chCity.textContent = '城市';
+        else if (ids.length === 1) {
+          const sc = DB.base.schools.find((x) => x.id === ids[0]) || {};
+          chCity.textContent = sc.short || sc.name || '城市';
+        } else chCity.textContent = `${ids.length} 校`;
+      }
 
       /* 榜单频道隐藏搜索框，其它频道恢复 */
       const hdBar = document.querySelector('.hd__bar');
@@ -179,24 +193,30 @@
       else if (state.ch === 'city') {
         const me = Q.me();
         const mySchool = IDX.school[me.schoolId] || {};
-        /* 城市清单：本校城市优先，其余按学生数排序 */
-        const cityCount = {};
+        /* 城市 → 学校（拼音排序，城市按拼音） */
+        const cityMap = {};
         DB.base.schools.forEach((sc) => {
-          const n = (DB.works.works || []).filter((w) => w.schoolId === sc.id).length;
-          if (n > 0) cityCount[sc.city] = (cityCount[sc.city] || 0) + n;
+          const n = (DB.works.works || []).filter((w) => w.schoolId === sc.id && w.status === 'approved').length;
+          if (n > 0) {
+            (cityMap[sc.city] = cityMap[sc.city] || []).push({ id: sc.id, name: sc.name, short: sc.short, n });
+          }
         });
-        const cities = Object.keys(cityCount).sort((a, c) => {
-          if (a === mySchool.city) return -1;
-          if (c === mySchool.city) return 1;
-          return cityCount[c] - cityCount[a];
-        });
-        if (!state.city || !cities.includes(state.city)) state.city = mySchool.city || cities[0] || '';
+        const cities = Object.keys(cityMap).sort((a, c) => a.localeCompare(c, 'zh-CN'));
+        cities.forEach((c) => cityMap[c].sort((a2, c2) => a2.name.localeCompare(c2.name, 'zh-CN')));
 
-        let list = Q.feed({ city: state.city, sort: 'time' });
-        list = A.sortBy(list, (w) => { const st = IDX.student[w.studentId]; return st ? Q.jobMatch(st.targetJob, st.id) : 0; }, 'desc');
+        /* 默认选中本校 */
+        if (!state.pickedSchools) {
+          const myN = (DB.works.works || []).filter((w) => w.schoolId === me.schoolId && w.status === 'approved').length;
+          state.pickedSchools = myN > 0 ? [me.schoolId] : (cityMap[mySchool.city] || []).length ? [cityMap[mySchool.city][0].id] : [];
+        }
+        const picked = state.pickedSchools;
 
-        main.innerHTML = `
-          ${list.length ? UI.feed(list, { showEmp: true, stats: true }) : UI.empty('该城市暂无公开成果', '点上方「本市」换个城市', 'grid')}`;
+        let list = (DB.works.works || []).filter((w) => w.status === 'approved' && picked.includes(w.schoolId));
+        list = A.sortBy(list, (w) => String(w.publishedAt || ''), 'desc');
+
+        main.innerHTML = list.length
+          ? UI.feed(list, { stats: true })
+          : UI.empty(picked.length ? '所选学校暂无成果' : '请选择学校', '点上方「城市」选择城市与学校', 'grid');
       }
 
       /* ---------- 本校：学院筛选 + 视频流 ---------- */
@@ -221,7 +241,7 @@
             <button data-col="all" class="${state.college === 'all' ? 'on' : ''}">${esc(mySchool.short || '本校')}</button>
             ${colleges.map((c) => `<button data-col="${esc(c)}" class="${state.college === c ? 'on' : ''}">${esc(shortCollege(c))}</button>`).join('')}
           </div>
-          ${list.length ? UI.feed(list, { showEmp: true, stats: true }) : UI.empty('暂无成果', '换个学院看看', 'grid')}`;
+          ${list.length ? UI.feed(list, { stats: true, onlyCollege: true }) : UI.empty('暂无成果', '换个学院看看', 'grid')}`;
 
         $('#subnav').addEventListener('click', (e) => {
           const b = e.target.closest('[data-col]');
@@ -246,26 +266,15 @@
           const b = e.target.closest('[data-ch]');
           if (!b) return;
           const k = b.dataset.ch;
-          /* 本市：首次点击进入本市频道，再次点击弹出城市选择 */
-          if (k === 'city' && state.ch === 'city') {
-            const me = Q.me();
-            const mySchool = IDX.school[me.schoolId] || {};
-            const cityCount = {};
-            DB.base.schools.forEach((sc) => {
-              const n = (DB.works.works || []).filter((w) => w.schoolId === sc.id).length;
-              if (n > 0) cityCount[sc.city] = (cityCount[sc.city] || 0) + n;
-            });
-            const cities = Object.keys(cityCount).sort((a, c) => {
-              if (a === mySchool.city) return -1;
-              if (c === mySchool.city) return 1;
-              return cityCount[c] - cityCount[a];
-            });
-            citySheet(cities, state.city, (c) => { state.city = c; paint(); });
-            return;
-          }
+          const wasCity = state.ch === 'city';
+          const clickCityBtn = k === 'city';
           state.ch = k;
           $$('#channels [data-ch]').forEach((x) => x.classList.toggle('on', x === b));
           paint();
+          /* 城市频道：首次点击进入频道看学校成果，再次点击才弹出选择器 */
+          if (clickCityBtn && wasCity) {
+            openCityPickerSheet(state.pickedSchools || [], (next) => { state.pickedSchools = next; paint(); });
+          }
         });
       },
     });
@@ -533,7 +542,7 @@
           </div>
           <div class="wd__line wd__line--meta">
             <span>学期：${esc(w.semester)}</span>
-            ${w.type === '专业技能' && w.courseId ? `<span>课程：${esc((IDX.course[w.courseId] || {}).name || '')}</span>` : ''}
+            ${w.type === '专业技能' && w.courseId && IDX.course[w.courseId] ? `<span>课程：<a class="wd__clink" href="#/course/${esc(w.courseId)}" data-link>${esc(IDX.course[w.courseId].name)}</a></span>` : ''}
             ${w.type === '综合素养' && w.socialType ? `<span>素养类型：${esc(w.socialType)}</span>` : ''}
             ${w.type === '专业技能' && w.buildTime ? `<span>制作时长：${w.buildTime * 8} 小时</span>` : ''}
           </div>
@@ -1354,7 +1363,7 @@
             <img src="${esc(co.logo)}" alt="" style="width:44px;height:44px;border-radius:11px;flex:0 0 auto">
             <div class="g1">
               <div style="font-size:17px;font-weight:700;line-height:1.4">${esc(j.name)}</div>
-              <div class="job__co" style="margin-top:5px">${esc(co.name)}${co.verified ? `<i>${icon('shield')}已认证</i>` : ''}</div>
+              <div class="job__co" style="margin-top:5px"><a class="job__colink" href="#/company/${esc(j.companyId || '')}" data-link>${esc(co.name)}</a>${co.verified ? `<i>${icon('shield')}已认证</i>` : ''}</div>
               <div class="job__co">${esc(j.city)} · ${esc(j.edu)} · 招 ${j.headcount} 人</div>
             </div>
           </div>
@@ -1448,28 +1457,103 @@
     });
   });
 
-  /* 城市选择弹层 */
-  function citySheet(cities, current, onPick) {
+  /* 已选学校的标签文案 */
+  function pickedLabel(ids, db) {
+    if (!ids || !ids.length) return '选择学校';
+    const names = ids.map((id) => {
+      const sc = db.schools.find((x) => x.id === id) || {};
+      return sc.short || sc.name || '';
+    }).filter(Boolean);
+    if (names.length === 1) return names[0];
+    if (names.length === 2) return names.join('、');
+    return `${ids.length} 所学校`;
+  }
+
+  /* 城市 + 学校 左右分栏多选弹层 */
+  function schoolPicker(opts) {
+    const { cityMap, picked, onConfirm } = opts;
+    const cities = Object.keys(cityMap).sort((a, c) => a.localeCompare(c, 'zh-CN'));
+    cities.forEach((c) => cityMap[c].sort((a2, c2) => a2.name.localeCompare(c2.name, 'zh-CN')));
+    let sel = new Set(picked || []);
+    /* 当前查看的城市：优先已选学校所在城市 */
+    let curCity = cities.find((c) => cityMap[c].some((x) => sel.has(x.id))) || cities[0] || '';
+
     const node = document.createElement('div');
-    node.className = 'sheet';
-    node.innerHTML = `
-      <div class="sheet__h"><h3>选择城市</h3><button class="xbtn" data-close>${icon('close')}</button></div>
-      <div class="citylist">
-        ${cities.map((c) => `<button class="citylist__i${c === current ? ' on' : ''}" data-c="${esc(c)}">
-          <span>${esc(c.replace('市', ''))}</span>
-          <em>${(DB.works.works || []).filter((w) => {
-            const sc = IDX.school[w.schoolId];
-            return sc && sc.city === c;
-          }).length} 件成果</em>
-          ${c === current ? icon('check', 'ico', 16) : ''}
-        </button>`).join('')}
-      </div>`;
+    node.className = 'sheet sheet--picker';
+    const countIn = (c) => cityMap[c].filter((x) => sel.has(x.id)).length;
+
+    const render = () => {
+      const schools = cityMap[curCity] || [];
+      node.innerHTML = `
+        <div class="sheet__h"><h3>选择城市与学校</h3><button class="xbtn" data-close>${icon('close')}</button></div>
+        <div class="pk-bar">
+          <button class="pk-mini" data-all>全选</button>
+          <button class="pk-mini" data-none>清空</button>
+          <span class="pk-count">已选 ${sel.size} 校</span>
+        </div>
+        <div class="pk2">
+          <div class="pk2__cities">
+            ${cities.map((c) => {
+              const n = countIn(c);
+              return `<button class="pk2__city${c === curCity ? ' on' : ''}" data-cur="${esc(c)}">
+                <span>${esc(c.replace('市', ''))}</span>
+                ${n ? `<i>${n}</i>` : ''}
+              </button>`;
+            }).join('')}
+          </div>
+          <div class="pk2__schools">
+            <div class="pk2__shd">
+              <span>${esc(curCity.replace('市', ''))} · ${schools.length} 所</span>
+              <button class="pk2__all" data-cityall>${schools.every((x) => sel.has(x.id)) ? '取消全选' : '全选'}</button>
+            </div>
+            ${schools.map((x) => `<button class="pk-school${sel.has(x.id) ? ' on' : ''}" data-sid="${esc(x.id)}">
+              <span class="pk-check">${sel.has(x.id) ? icon('check', 'ico', 13) : ''}</span>
+              <span class="pk-school__n">${esc(x.name)}</span>
+              <span class="pk-school__c">${x.n} 件</span>
+            </button>`).join('')}
+          </div>
+        </div>
+        <div class="pk-foot">
+          <button class="btn btn--pri btn--blk btn--lg" data-ok>确定${sel.size ? `（${sel.size} 校）` : ''}</button>
+        </div>`;
+      bind();
+    };
+
+    function bind() {
+      const rec0 = node.__rec;
+      node.querySelector('[data-close]').addEventListener('click', () => Sheet.close(rec0));
+      node.querySelector('[data-all]').addEventListener('click', () => { cities.forEach((c) => cityMap[c].forEach((x) => sel.add(x.id))); render(); });
+      node.querySelector('[data-none]').addEventListener('click', () => { sel.clear(); render(); });
+      node.querySelectorAll('[data-cur]').forEach((b) => b.addEventListener('click', () => { curCity = b.dataset.cur; render(); }));
+      node.querySelector('[data-cityall]').addEventListener('click', () => {
+        const schools = cityMap[curCity] || [];
+        const allOn = schools.every((x) => sel.has(x.id));
+        schools.forEach((x) => { if (allOn) sel.delete(x.id); else sel.add(x.id); });
+        render();
+      });
+      node.querySelectorAll('[data-sid]').forEach((b) => b.addEventListener('click', () => {
+        const id = b.dataset.sid;
+        if (sel.has(id)) sel.delete(id); else sel.add(id);
+        render();
+      }));
+      node.querySelector('[data-ok]').addEventListener('click', () => { Sheet.close(rec0); onConfirm(Array.from(sel)); });
+    }
+
+    render();
     const rec = Sheet.open(node);
-    node.querySelector('[data-close]').addEventListener('click', () => Sheet.close(rec));
-    node.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => {
-      Sheet.close(rec);
-      onPick(b.dataset.c);
-    }));
+    node.__rec = rec;
+  }
+
+  /* 城市/学校选择器入口（页面调用） */
+  function openCityPickerSheet(picked, onConfirm) {
+    const cityMap = {};
+    DB.base.schools.forEach((sc) => {
+      const n = (DB.works.works || []).filter((w) => w.schoolId === sc.id && w.status === 'approved').length;
+      if (n > 0) (cityMap[sc.city] = cityMap[sc.city] || []).push({ id: sc.id, name: sc.name, short: sc.short, n });
+    });
+    const cities = Object.keys(cityMap).sort((a, c) => a.localeCompare(c, 'zh-CN'));
+    cities.forEach((c) => cityMap[c].sort((a2, c2) => a2.name.localeCompare(c2.name, 'zh-CN')));
+    schoolPicker({ cityMap, cities, picked: picked || [], onConfirm });
   }
 
   /* ============================================================
@@ -1687,29 +1771,30 @@
 
         <div class="me-sel">
           <button class="me-sel__i" id="pickIntent">
-            <span>毕业去向</span>
-            <b><em id="valIntent">${esc(intent)}</em><i>${icon('chevron', 'ico', 15)}</i></b>
+            <span>毕业去向<i class="me-sel__v">${icon('chevron')}</i></span>
+            <b><em id="valIntent">${esc(intent)}</em></b>
           </button>
           <button class="me-sel__i" id="pickDir">
-            <span>岗位方向</span>
-            <b><em id="valDir">${esc(picked.name)}</em><i>${icon('chevron', 'ico', 15)}</i></b>
+            <span>岗位方向<i class="me-sel__v">${icon('chevron')}</i></span>
+            <b><em id="valDir">${esc(picked.name)}</em></b>
           </button>
         </div>
 
-        <div class="grp" style="margin-top:12px">
-          <a class="cell" href="#/resume/${ME}" data-link>
-            <span class="cell__ico a">${icon('file')}</span>
-            <div class="cell__b"><b>电子简历</b><span>已通过 ${passed.length} 件成果，可直接投递</span></div>
-            <span class="cell__v">${icon('chevron')}</span>
+        <div class="me-sel" style="margin-top:10px">
+          <a class="me-sel__i" href="#/resume/${ME}" data-link>
+            <span>电子简历<i class="me-sel__v">${icon('chevron')}</i></span>
+            <b><em>${passed.length} 件成果</em></b>
           </a>
+          <a class="me-sel__i" href="#/me/progress" data-link>
+            <span>能力画像<i class="me-sel__v">${icon('chevron')}</i></span>
+            <b><em>轨迹与同专业对比</em></b>
+          </a>
+        </div>
+
+        <div class="grp" style="margin-top:12px">
           <a class="cell" href="#/me/applications" data-link>
             <span class="cell__ico b">${icon('file')}</span>
             <div class="cell__b"><b>我的投递</b><span>${(DB.works.applications || []).length} 份简历 · ${(DB.works.applications || []).filter((x) => x.status === '邀请面试' || x.status === '感兴趣').length} 个待处理</span></div>
-            <span class="cell__v">${icon('chevron')}</span>
-          </a>
-          <a class="cell" href="#/me/progress" data-link>
-            <span class="cell__ico">${icon('target')}</span>
-            <div class="cell__b"><b>能力画像</b><span>轨迹与同专业对比</span></div>
             <span class="cell__v">${icon('chevron')}</span>
           </a>
           <a class="cell" href="#/me/works" data-link>
@@ -1777,209 +1862,124 @@
      岗位达成度
      ============================================================ */
   route('me/progress', () => {
-    let tab = 'match';
-    const s = IDX.student[ME];
-    const job = IDX.job[Store.s.targetJob || s.targetJob] || {};
-    const total = Q.jobMatch(job.id, ME);
-    const dims = Q.dimScore(ME);
-    const mal = Q.skills(ME).reduce((o, x) => ((o[x.skillId] = x.score), o), {});
-    const groups = (IDX.major[s.majorId] || {}).groups || [];
-    const series = Q.semesterSeries(ME, job.id);
-    const nat = { '专业能力': 71, '综合素养': 76, '特色专长': 62 };
-    /* 专业技能累计投入（小时）：按成果 buildTime 自动累加 */
-    const myProfWorks = (DB.works.works || []).filter((w) =>
-      w.studentId === ME && w.status === 'approved' && w.type === '专业技能');
-    const profHours = myProfWorks.reduce((sum, w) => sum + (w.buildTime ? w.buildTime * 8 : 0), 0);
-    const profWithTime = myProfWorks.filter((w) => w.buildTime).length;
-    const trend = [1, 2, 3, 4, 5].map((n) => {
-      const f = 0.5 + (n / 5) * 0.5;
-      return { n, dims: dims.map((d) => Math.round(d.value * f)) };
-    });
-    const students = (DB.works.students || []).filter((x) => x.schoolId === s.schoolId);
-    const same = students.filter((x) => x.majorId === s.majorId);
-    const majorAvg = Math.round(A.avg(same.map((x) => (x.targetJob ? Q.jobMatch(x.targetJob, x.id) : 0))));
-    const buckets = [[90, 100, '90+'], [80, 89, '80-89'], [70, 79, '70-79'], [60, 69, '60-69'], [0, 59, '60 以下']];
-    const bdata = buckets.map(([lo, hi, lb]) => ({
-      label: lb,
-      value: students.filter((x) => { const m = x.targetJob ? Q.jobMatch(x.targetJob, x.id) : 0; return m >= lo && m <= hi; }).length,
-      color: lo >= 80 ? '#0f7f6b' : lo >= 60 ? '#0a4e8b' : '#9b1c2e',
-    }));
+      const s = IDX.student[ME];
+      const job = IDX.job[Store.s.targetJob || s.targetJob] || {};
+      const total = Q.jobMatch(job.id, ME);
+      const profPct = Q.profScore(ME, job.id);
+      const dims = Q.dimScore(ME);
+      const mal = Q.skills(ME).reduce((o, x) => ((o[x.skillId] = x.score), o), {});
+      const groups = (IDX.major[s.majorId] || {}).groups || [];
+      const nat = { '专业能力': 71, '综合素养': 76, '特色专长': 62 };
 
-    const html = `
-      ${UI.head({ back: true, title: '能力画像' })}
-      <div class="tabs" id="ptabs">
-        <button data-t="match" class="on">达成度</button>
-        <button data-t="trend">成长轨迹</button>
-        <button data-t="compare">对比</button>
-      </div>
-      <main class="main" id="pmain"></main>
-      ${UI.tabbar('me')}`;
+      /* 成果：专业技能（累计时长）、综合素养、特色专长（件数） */
+      const allW = (DB.works.works || []).filter((w) => w.studentId === ME && w.status === 'approved');
+      const profWorks = allW.filter((w) => w.type === '专业技能');
+      const socWorks = allW.filter((w) => w.type === '综合素养');
+      const spWorks = allW.filter((w) => w.type === '特色专长');
+      const profHours = profWorks.reduce((sum, w) => sum + (w.buildTime ? w.buildTime * 8 : 0), 0);
 
-    function paint() {
-      const m = $('#pmain');
-      if (tab === 'match') {
-        m.innerHTML = `
+      /* 分学期轨迹：专业能力 / 综合素养（终点对齐当前达成度） */
+      const socVal = (dims.find((d) => d.key === '综合素养') || {}).value || 0;
+      const profSeries = Q.semesterDimSeries(ME, '专业能力', profPct);
+      const socSeries = Q.semesterDimSeries(ME, '综合素养', socVal);
+      const sems = profSeries.map((x) => x.sem);
+
+      /* 排名：全校 + 同专业，按岗位达成度 */
+      /* 全校=所有学校；同专业=同校同专业 */
+      const allStu = DB.works.students || [];
+      const sameStu = allStu.filter((x) => x.schoolId === s.schoolId && x.majorId === s.majorId);
+      const rankOf = (arr) => {
+        const scores = arr.map((x) => ({ id: x.id, v: x.targetJob ? Q.jobMatch(x.targetJob, x.id) : 0 }))
+          .sort((a, b) => b.v - a.v);
+        const idx = scores.findIndex((x) => x.id === ME);
+        return { rank: idx < 0 ? arr.length : idx + 1, total: arr.length };
+      };
+      const schoolRank = rankOf(allStu);
+      const majorRank = rankOf(sameStu);
+      const beatPct = Math.round(((schoolRank.total - schoolRank.rank) / Math.max(1, schoolRank.total - 1)) * 100);
+
+      const html = `
+        ${UI.head({ back: true, title: '能力画像' })}
+        <main class="main">
           <div class="px" style="padding-top:12px">
-            <div class="hero-score">
-              <div class="k">TARGET POSITION</div>
-              <div class="t">${esc(job.name || '')}</div>
-              <div class="v"><b>${total}</b><span>%</span></div>
-              <div class="sub">岗位总能力达成度（核心评价依据）</div>
-              <div class="dims">
-                ${dims.map((d) => `<div>
-                  <div class="r"><span>${esc(d.key)} <span style="opacity:.55">${Math.round(d.weight * 100)}%</span></span><b>${d.value}%</b></div>
-                  <div class="bar"><i style="width:${d.value}%;background:${d.color === '#0A4E8B' ? '#7fb0dd' : d.color === '#0f7f6b' ? '#6fc9b4' : '#e0b978'}"></i></div>
-                </div>`).join('')}
+            <div class="pg-hero">
+              <div class="pg-hero__i">
+                <span>意向岗位</span>
+                <b>${esc(jobName(job.name) || '未设定')}</b>
+              </div>
+              <div class="pg-hero__i">
+                <span>专业能力达成度</span>
+                <b>${profPct}<em>%</em></b>
+              </div>
+              <div class="pg-hero__i">
+                <span>累计投入</span>
+                <b>${profHours}<em>小时</em></b>
               </div>
             </div>
           </div>
 
-          <div class="invest">
-            <div class="invest__k">专业技能累计投入</div>
-            <div class="invest__v"><b>${profHours}</b><span>小时</span></div>
-            <div class="invest__sub">来自 ${profWithTime} 件专业技能成果 · 系统按制作时长自动累加</div>
-          </div>
-
-          <div class="card" style="margin:12px 16px;padding:16px">
-            <b style="font-size:16px;display:block;margin-bottom:12px">本专业岗位群</b>
-            ${groups.map((gid) => {
-              const g = IDX.group[gid] || {};
-              const js = DB.base.jobs.filter((j) => j.group === gid && !j.general);
-              const gp = js.length ? Math.round(A.avg(js.map((j) => Q.jobMatch(j.id, ME)))) : 0;
-              return `<div style="margin-bottom:14px">
-                <div class="between" style="font-size:14px;margin-bottom:5px">
-                  <span>${esc(g.name)}</span>
-                  <b style="color:${gp >= 80 ? 'var(--jade)' : 'var(--brand)'}">${gp}%</b>
-                </div>
-                <div class="bar"><i style="width:${gp}%;background:${gp >= 80 ? 'var(--jade)' : 'var(--brand)'}"></i></div>
-              </div>`;
-            }).join('')}
-          </div>
-
-          <div class="card" style="margin:12px 16px 20px;padding:16px">
-            <b style="font-size:16px;display:block;margin-bottom:12px">能力项明细</b>
-            ${(job.skills || []).map((r) => {
-              const sk = IDX.skill[r.skillId] || {};
-              const got = mal[r.skillId] || 0;
-              const ok = got >= r.target;
-              return `<div style="margin-bottom:13px">
-                <div class="between" style="font-size:14px;margin-bottom:4px">
-                  <span>${esc(sk.name)} <span class="tag" style="height:18px;font-size:11.5px">${esc(sk.dim)}</span></span>
-                  <span style="color:${ok ? 'var(--jade)' : 'var(--amber)'}"><b>${got}</b><span style="color:var(--ink-4)"> / ${r.target}</span></span>
-                </div>
-                <div class="bar"><i style="width:${clamp(got, 0, 100)}%;background:${ok ? 'var(--jade)' : 'var(--amber)'}"></i></div>
-              </div>`;
-            }).join('')}
-          </div>
-
-          <details class="fold">
-            <summary>分学期达成度 <span>仅作参考</span></summary>
-            <div style="padding:8px 16px 16px">
-              ${UI.lineChart({
-                labels: series.map((x) => 'S' + x.n),
-                series: [
-                  { name: '达成度', color: '#0a4e8b', area: true, label: true, data: series.map((x, i) => (i < 5 ? x.v : null)) },
-                  { name: '预测', color: '#7f9dbd', dashed: true, data: series.map((x, i) => (i >= 4 ? x.v : null)) },
-                ],
-                max: 100, min: 0, title: '分学期达成度',
-              })}
-              <p style="font-size:13px;color:var(--ink-4);line-height:1.7;margin-top:4px">S6 为预测值（虚线）；岗位总达成度为核心依据。</p>
-            </div>
-          </details>`;
-      }
-
-      else if (tab === 'trend') {
-        m.innerHTML = `
-          <div class="px" style="padding-top:12px">
-            <div class="stat3">
-              ${dims.map((d, i) => `<div class="stat">
-                <span>${esc(d.key)}</span>
-                <b style="color:${['var(--brand)', 'var(--jade)', 'var(--amber)'][i]}">${d.value}</b>
-                <i style="color:var(--jade)">+${d.value - trend[0].dims[i]}</i>
-              </div>`).join('')}
-            </div>
-          </div>
-
-          <div class="card" style="margin:12px 16px;padding:16px">
-            <div class="between" style="margin-bottom:6px">
-              <b style="font-size:16px">各维度成长趋势</b>
-              <div class="rowf" style="gap:10px">
-                ${dims.map((d, i) => `<span class="rowf" style="gap:3px;font-size:12px;color:var(--ink-3)">
-                  <span style="width:8px;height:8px;border-radius:2px;background:${['#0a4e8b', '#0f7f6b', '#c08a2e'][i]}"></span>${esc(d.key)}</span>`).join('')}
+          <div class="card pg-sec" style="margin:12px 16px;padding:16px">
+            <b class="pg-sec__t">能力构成</b>
+            <div class="pg-rows">
+              <div class="pg-row">
+                <span>专业能力</span>
+                <b>${profWorks.length} 件成果 · ${profPct}% 达成</b>
+              </div>
+              <div class="pg-row">
+                <span>综合素养</span>
+                <b>${socWorks.length} 件成果</b>
+              </div>
+              <div class="pg-row${spWorks.length ? '' : ' pg-row--none'}">
+                <span>特色专长</span>
+                <b>${spWorks.length ? spWorks.length + ' 件成果' : '暂无'}</b>
               </div>
             </div>
-            ${UI.lineChart({
-              labels: trend.map((x) => 'S' + x.n),
-              series: dims.map((d, i) => ({
-                name: d.key, color: ['#0a4e8b', '#0f7f6b', '#c08a2e'][i],
-                data: trend.map((x) => x.dims[i]),
-              })),
-              max: 100, min: 30, title: '能力趋势',
-            })}
+            <p class="pg-note">专业能力达成度只统计岗位要求的专业能力类技能，不含素养与专长</p>
           </div>
 
-          <div class="card" style="margin:12px 16px 20px;padding:16px">
-            <b style="font-size:16px;display:block;margin-bottom:4px">当前能力画像</b>
-            <div style="display:flex;justify-content:center">
-              ${UI.radarChart({
-                size: 216,
-                data: dims.map((d) => ({ label: d.key, value: d.value })),
-                color: '#0a4e8b',
-              })}
+          <div class="card pg-sec" style="margin:12px 16px;padding:16px">
+            <b class="pg-sec__t">成长轨迹</b>
+            <p class="pg-note2">按学期累计成果折算，越靠后越高</p>
+            <div class="rowf" style="gap:14px;margin:4px 0 8px">
+              <span class="rowf" style="gap:4px;font-size:12px;color:var(--ink-3)">
+                <span style="width:8px;height:8px;border-radius:2px;background:#0a4e8b"></span>专业能力
+              </span>
+              <span class="rowf" style="gap:4px;font-size:12px;color:var(--ink-3)">
+                <span style="width:8px;height:8px;border-radius:2px;background:#0f7f6b"></span>综合素养
+              </span>
             </div>
-          </div>`;
-      }
+            ${sems.length ? UI.lineChart({
+              labels: sems.map((x) => {
+                const p2 = String(x).split('-');
+                return (p2[0] || '').slice(2) + (p2[2] === '1' ? '上' : '下');
+              }),
+              series: [
+                { name: '专业能力', color: '#0a4e8b', area: true, data: profSeries.map((x) => x.v) },
+                { name: '综合素养', color: '#0f7f6b', data: socSeries.map((x) => x.v) },
+              ],
+              max: 100, min: 0, title: '分学期达成度',
+            }) : UI.empty('暂无学期数据', '', 'chart')}
+          </div>
 
-      else {
-        m.innerHTML = `
-          <div class="px" style="padding-top:12px">
-            <div class="stat2">
-              <div class="stat"><span>我的达成度</span><b>${total}%</b></div>
-              <div class="stat"><span>同专业平均</span><b>${majorAvg}%</b></div>
+          <div class="card pg-sec" style="margin:12px 16px 20px;padding:16px">
+            <b class="pg-sec__t">排名</b>
+            <div class="pg-rank">
+              <div class="pg-rank__i">
+                <span>全校排名</span>
+                <b>${schoolRank.rank}<em>/ ${schoolRank.total}</em></b>
+              </div>
+              <div class="pg-rank__i">
+                <span>同专业排名</span>
+                <b>${majorRank.rank}<em>/ ${majorRank.total}</em></b>
+              </div>
             </div>
+            <p class="pg-note">按各人意向岗位的达成度计算 · 超过全校 ${beatPct}% 的同学</p>
           </div>
+        </main>
+        ${UI.tabbar('me')}`;
 
-          <div class="card" style="margin:12px 16px;padding:16px">
-            <b style="font-size:16px;display:block;margin-bottom:12px">与全国同专业对比</b>
-            ${dims.map((d) => {
-              const n = nat[d.key];
-              const diff = d.value - n;
-              return `<div style="margin-bottom:12px">
-                <div class="between" style="font-size:14px;margin-bottom:4px">
-                  <span>${esc(d.key)}</span>
-                  <b style="color:${diff >= 0 ? 'var(--jade)' : 'var(--wine)'}">${diff >= 0 ? '+' : ''}${diff}</b>
-                </div>
-                <div style="position:relative">
-                  <div class="bar"><i style="width:${d.value}%"></i></div>
-                  <span style="position:absolute;left:${n}%;top:-3px;width:2px;height:11px;background:var(--ink-2);border-radius:1px"></span>
-                </div>
-              </div>`;
-            }).join('')}
-            <p style="font-size:13px;color:var(--ink-4);margin-top:4px">竖线为全国同专业平均值</p>
-          </div>
-
-          <div class="card" style="margin:12px 16px 20px;padding:16px">
-            <b style="font-size:16px;display:block;margin-bottom:12px">本校达成度区间分布</b>
-            ${UI.barChart({ data: bdata, max: Math.max.apply(null, bdata.map((x) => x.value)) || 1 })}
-            <p style="font-size:13px;color:var(--ink-4);margin-top:4px">按每位学生所选目标岗位折算</p>
-          </div>`;
-      }
-    }
-
-    mount(html, {
-      title: '能力画像',
-      after() {
-        paint();
-        $('#ptabs').addEventListener('click', (e) => {
-          const b = e.target.closest('[data-t]');
-          if (!b) return;
-          tab = b.dataset.t;
-          $$('#ptabs button').forEach((x) => x.classList.toggle('on', x === b));
-          paint();
-        });
-      },
+      mount(html, { title: '能力画像' });
     });
-  });
 
   global.PagesA = { mount, commentSheet, cmtUser, cmtItem, userHref, openComments: commentListSheet, openShare: shareSheet };
 })(window);

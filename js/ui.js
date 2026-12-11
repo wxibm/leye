@@ -125,10 +125,12 @@
         ${shots.length > 1 ? `<img class="vc__sub" src="${esc(shots[1])}" alt="" loading="lazy">` : ''}
         ${shots.length > 2 ? `<img class="vc__sub vc__sub--2" src="${esc(shots[2])}" alt="" loading="lazy">` : ''}
         <span class="vc__play">${icon('play', 'ico', 15)}</span>
-        ${o.showEmp && st.employed === '已录用' ? '<span class="vc__empbadge">已录用</span>' : ''}
       </a>
       <div class="vc__body">
         <a class="vc__t" href="#/work/${w.id}" data-link>${esc(w.title)}</a>
+        <div class="vc__org">${o.onlyCollege
+          ? esc(mj.name || '')
+          : `${esc(sch.name || '')}<i>·</i>${esc(mj.name || '')}`}</div>
         ${o.author
           ? `<div class="vc__who">
               <a class="vc__wholink" href="#/space/${st.id}" data-link>
@@ -144,6 +146,28 @@
             </div>`}
       </div>
     </article>`;
+  }
+
+  /* 学校名：一律使用全称，溢出交给 CSS 省略号处理 */
+  function shortSchool(n) {
+    return String(n || '');
+  }
+
+  /* 学院简称：去掉「学院」后缀，压缩到 4-6 字 */
+  function shortCollege(n) {
+    return String(n || '')
+      .replace('电子信息工程学院', '电子信息')
+      .replace('物联网工程学院', '物联网')
+      .replace('通信工程学院', '通信工程')
+      .replace('光电工程学院', '光电工程')
+      .replace('信息安全学院', '信息安全')
+      .replace('信息工程学院', '信息工程')
+      .replace('物联网技术学院', '物联网技术')
+      .replace('人工智能与数据科学学院', '人工智能')
+      .replace('数字创意与动画学院', '数字创意')
+      .replace('网络空间安全学院', '网络安全')
+      .replace('影视与传媒学院', '影视传媒')
+      .replace('计算机学院', '计算机');
   }
 
   /* 专业简称：保证双列宽度下不截断 */
@@ -164,14 +188,14 @@
     const cols = [[], []];
     let h0 = 0, h1 = 0;
     list.forEach((w, i) => {
-      const est = (i % 3 === 1 ? 250 : 210) + (w.title.length > 14 ? 20 : 0);
+      const est = (i % 3 === 1 ? 250 : 210) + 18;   /* 标题单行 + 学校学院行 */
       if (h0 <= h1) { cols[0].push(w); h0 += est; }
       else { cols[1].push(w); h1 += est; }
     });
     if (o.wide) return `<div class="vflow vflow--one">${list.map((w) => vcardWide(w, o)).join('')}</div>`;
     const ratios = ['4 / 3', '1 / 1', '4 / 3', '3 / 4'];
     return `<div class="vflow">${cols.map((col, ci) =>
-      `<div class="vflow__col">${col.map((w, i) => vcard(w, { ratio: ratios[(i + ci) % 4], showEmp: o.showEmp, author: o.author, stats: o.stats })).join('')}</div>`
+      `<div class="vflow__col">${col.map((w, i) => vcard(w, { ratio: ratios[(i + ci) % 4], author: o.author, stats: o.stats, onlyCollege: o.onlyCollege })).join('')}</div>`
     ).join('')}</div>`;
   }
 
@@ -280,7 +304,7 @@
           </span>
         </div>
         <div class="vc__mrow">
-          <span class="vc__ml">${esc(sch.short || '')}·${esc(shortMajor(mj.name))}</span>
+          <span class="vc__ml">${esc(sch.name || '')}·${esc(mj.name || '')}</span>
           <span class="vc__mr">
             <a class="n--stu" href="#/space/${st.id}" data-link>${esc(st.name || '')}</a><i class="dotsep"></i><a class="n--tch" href="#/teacher/${tc.id}" data-link>${esc(tc.name || '—')}</a>
           </span>
@@ -319,7 +343,7 @@
           <div class="g1">
             <div class="job__n"><b>${esc(jobName(j.name))}</b></div>
             <div class="job__co">
-              <span class="job__coname">${esc(co.name)}</span>
+              <span class="job__coname" data-co="${esc(j.companyId || '')}" role="link" tabindex="0">${esc(co.name)}</span>
               ${(co.honors || []).slice(0, 2).map((h) => `<span class="honor">${esc(h)}</span>`).join('')}
             </div>
             <div class="job__co">${esc(j.city)} · ${esc(j.edu)} · 招 ${j.headcount} 人</div>

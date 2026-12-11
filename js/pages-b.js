@@ -925,7 +925,7 @@
             <img src="${esc(t.avatar)}" alt="">
             <div class="me-hd__n">
               <h1>${esc(t.name)} <span style="font-size:12px;font-weight:400;opacity:.75">${esc(t.title)}</span></h1>
-              <p>${esc(sch.short)} · ${esc(t.dept)}</p>
+              <p>${esc(sch.short)} · ${esc((t.majors || []).join('、') || t.dept)}</p>
             </div>
             <button class="btn btn--sm" id="fbtn" style="margin-left:auto;flex:0 0 auto;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff">${followed ? '已关注' : '关注'}</button>
           </div>
@@ -956,6 +956,63 @@
         }));
       },
     });
+  });
+
+  /* ============================================================
+     课程详情
+     ============================================================ */
+  route('course/:id', (p) => {
+    const c = IDX.course[p.id];
+    if (!c) return;
+    const sch = IDX.school[c.schoolId] || {};
+    const tc = IDX.teacher[c.teacherId] || {};
+    const partners = (c.partnerCompanies || []).map((id) => IDX.company[id]).filter(Boolean);
+    const works = (DB.works.works || []).filter((w) => w.courseId === c.id && w.status === 'approved');
+
+    const html = `
+      ${UI.head({ back: true, title: c.name })}
+      <main class="main">
+        <div class="card" style="margin:12px 16px;padding:16px">
+          <h2 style="font-size:19px;font-weight:700;line-height:1.35">${esc(c.name)}</h2>
+          <div class="rowf" style="gap:6px;margin-top:9px;flex-wrap:wrap">
+            ${c.category ? `<span class="tag tag--b">${esc(c.category)}</span>` : ''}
+            ${c.assess ? `<span class="tag">${esc(c.assess)}</span>` : ''}
+            ${c.credit ? `<span class="tag">${c.credit} 学分</span>` : ''}
+          </div>
+          <div class="course-meta">
+            ${c.hours ? `<div class="course-meta__r"><span>总学时</span><b>${c.hours} 学时${(c.hoursLecture || c.hoursPractice) ? `（授课 ${c.hoursLecture || 0} / 实践 ${c.hoursPractice || 0}）` : ''}</b></div>` : ''}
+            ${(c.majors && c.majors.length) ? `<div class="course-meta__r"><span>适用专业</span><b>${c.majors.map(esc).join('、')}</b></div>` : ''}
+            ${tc.id ? `<div class="course-meta__r"><span>开课教师</span><a href="#/teacher/${tc.id}" data-link>${esc(tc.name)}</a></div>` : ''}
+            ${sch.id ? `<div class="course-meta__r"><span>开课学院</span><b>${esc(sch.name)}</b></div>` : ''}
+          </div>
+        </div>
+
+        ${partners.length ? `<div class="sec"><h2>合作企业<em>${partners.length} 家</em></h2></div>
+        <div class="px">
+          <div class="card co-list">
+            ${partners.map((co) => `<a class="co-row" href="#/company/${co.id}" data-link>
+              <img src="${esc(co.logo || '')}" alt="">
+              <div class="co-row__b">
+                <b>${esc(co.name)}</b>
+                <span>${esc(co.industry || '')} · ${esc(co.city || '')}</span>
+              </div>
+              ${icon('chevron', 'ico', 14)}
+            </a>`).join('')}
+          </div>
+        </div>` : ''}
+
+        <div class="sec"><h2>课程介绍</h2></div>
+        <div class="px">
+          <div class="card" style="padding:16px">
+            <p class="course-intro">${esc(c.intro || '暂无课程介绍。')}</p>
+          </div>
+        </div>
+
+        ${works.length ? `<div class="sec"><h2>相关成果<em>${works.length} 件</em></h2></div>
+        <div class="px" style="padding-bottom:24px">${UI.feed(works)}</div>` : ''}
+      </main>
+      ${UI.tabbar('home')}`;
+    mount(html, { title: c.name });
   });
 
   /* ============================================================

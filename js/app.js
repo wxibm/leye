@@ -22,6 +22,14 @@
 
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-back]')) { e.preventDefault(); history.back(); return; }
+    /* 岗位卡内的企业名：拦截冒泡，跳到企业页而非岗位页 */
+    const co = e.target.closest('[data-co]');
+    if (co && co.dataset.co) {
+      e.preventDefault(); e.stopPropagation();
+      A.Sheet.closeAll();
+      location.hash = '#/company/' + co.dataset.co;
+      return;
+    }
     const go = e.target.closest('[data-go]');
     if (go) { A.Sheet.closeAll(); location.hash = go.dataset.go; return; }
     const link = e.target.closest('a[data-link]');

@@ -426,6 +426,36 @@
       out.push({ n: 6, v: Math.min(96, last + step) });
       return out;
     },
+    /* 仅「专业能力」维度达成度：按岗位权重只取专业能力类技能 */
+    profScore(sid, jid) {
+      const job = IDX.job[jid] || {};
+      const map = (IDX.student[sid || 'S01'].skills || []).reduce((o, x) => ((o[x.skillId] = x.score), o), {});
+      const rows = (job.skills || []).filter((r) => (IDX.skill[r.skillId] || {}).dim === '专业能力');
+      if (!rows.length) return 0;
+      const wsum = rows.reduce((a, r) => a + (r.weight || 1), 0);
+      const got = rows.reduce((a, r) => a + Math.min(100, map[r.skillId] || 0) * (r.weight || 1), 0);
+      return Math.round(got / (wsum || 1));
+    },
+
+    /* 按学期真实累计：该学期通过成果数折算该维度得分 */
+    /* 分学期成长：按学期成果占比平滑爬升，终点落在当前真实得分（与达成度一致） */
+    semesterDimSeries(sid, dim, finalScore) {
+      const ws = (DB.works.works || []).filter((w) => w.studentId === sid && w.status === 'approved');
+      const sems = Array.from(new Set(ws.map((w) => w.semester))).sort();
+      const typeOfDim = { '专业能力': '专业技能', '综合素养': '综合素养', '特色专长': '特色专长' };
+      const t = typeOfDim[dim];
+      const total = ws.filter((w) => w.type === t).length || 1;
+      const fin = Math.max(1, Math.min(100, Math.round(finalScore || 0)));
+      /* 起点约终点的 30%，随累计成果占比线性抬升到终点 */
+      const startRatio = 0.3;
+      let acc = 0;
+      return sems.map((sem) => {
+        acc += ws.filter((w) => w.semester === sem && w.type === t).length;
+        const v = Math.round(fin * (startRatio + (1 - startRatio) * (acc / total)));
+        return { sem, n: acc, v };
+      });
+    },
+
     dimScore(sid) {
       const s = IDX.student[sid || 'S01'];
       const dims = DB.base.dimensions;

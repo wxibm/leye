@@ -136,12 +136,12 @@
               <a class="vc__wholink" href="#/space/${st.id}" data-link>
                 <img src="${esc(st.avatar || '')}" alt="" loading="lazy"><b>${esc(st.name || '')}</b>
               </a>
-              <i class="dotsep"></i>
+              <i class="sep">·</i>
               <a class="vc__whoT n--tch" href="#/teacher/${tc.id}" data-link>${esc(tc.name || '—')}</a>
               ${likeBtn(w)}
             </div>`
           : `<div class="vc__au">
-              <a class="vc__aun n--stu" href="#/space/${st.id}" data-link>${esc(st.name || '')}</a><i class="dotsep"></i><a class="vc__aut n--tch" href="#/teacher/${tc.id}" data-link>${esc(tc.name || '—')}</a>
+              <a class="vc__aun n--stu" href="#/space/${st.id}" data-link>${esc(st.name || '')}</a><i class="sep">·</i><a class="vc__aut n--tch" href="#/teacher/${tc.id}" data-link>${esc(tc.name || '—')}</a>
               ${likeBtn(w)}
             </div>`}
       </div>
@@ -263,7 +263,7 @@
             <img src="${esc(st.avatar || '')}" alt="" loading="lazy">
             <div class="recstrip__n">
               <b>${esc(surname(st.name))}</b>
-              <i class="dotsep"></i>
+              <i class="sep">·</i>
               <span>${esc(st.degree || '—')}</span>
             </div>
             <span class="recstrip__job">${esc(job)}</span>
@@ -306,7 +306,7 @@
         <div class="vc__mrow">
           <span class="vc__ml">${esc(sch.name || '')}·${esc(mj.name || '')}</span>
           <span class="vc__mr">
-            <a class="n--stu" href="#/space/${st.id}" data-link>${esc(st.name || '')}</a><i class="dotsep"></i><a class="n--tch" href="#/teacher/${tc.id}" data-link>${esc(tc.name || '—')}</a>
+            <a class="n--stu" href="#/space/${st.id}" data-link>${esc(st.name || '')}</a><i class="sep">·</i><a class="n--tch" href="#/teacher/${tc.id}" data-link>${esc(tc.name || '—')}</a>
           </span>
         </div>
       </div>
@@ -342,11 +342,11 @@
           <img class="job__logo" src="${esc(co.logo || '')}" alt="">
           <div class="g1">
             <div class="job__n"><b>${esc(jobName(j.name))}</b></div>
-            <div class="job__co">
+            <div class="job__co job__co--one">
               <span class="job__coname" data-co="${esc(j.companyId || '')}" role="link" tabindex="0">${esc(co.name)}</span>
               ${(co.honors || []).slice(0, 2).map((h) => `<span class="honor">${esc(h)}</span>`).join('')}
             </div>
-            <div class="job__co">${esc(j.city)} · ${esc(j.edu)} · 招 ${j.headcount} 人</div>
+            <div class="job__co">${esc(j.city)}<i class="sep">·</i>${esc(j.edu)}<i class="sep">·</i>招 ${j.headcount} 人</div>
           </div>
           <div class="job__right">
             <div class="job__sal">${esc(j.salary)}</div>
@@ -356,7 +356,7 @@
             <div class="job__date">${fmtDate(j.publishedAt)}</div>
           </div>
         </div>
-        ${gap ? `<div class="job__gap">${icon('info')}${esc(gap)}</div>` : ''}
+        ${gap ? `<div class="job__gap job__gap--one">${icon('info')}<span>${esc(gap)}</span></div>` : ''}
       </a>
     </article>`;
   }

@@ -63,10 +63,10 @@
       return `<a class="rk" href="#/space/${s.id}" data-link>
         <div class="rk__l1">
           <b class="rk__n">${esc(s.name || '')}</b>
-          <span class="rk__sub">${esc(sch.name || '')} · ${esc(mj.name || '')}</span>
+          <span class="rk__sub">${esc(sch.name || '')}<i class="sep">·</i>${esc(mj.name || '')}</span>
           ${empTag(s.employed)}
         </div>
-        <div class="rk__l2">成果 ${cnt} 件 · 推荐教师 ${tids.size} 位</div>
+        <div class="rk__l2">成果 ${cnt} 件<i class="sep">·</i>推荐教师 ${tids.size} 位</div>
       </a>`;
     };
 
@@ -75,9 +75,9 @@
       return `<a class="rk" href="#/teacher/${t.id}" data-link>
         <div class="rk__l1">
           <b class="rk__n">${esc(t.name)}</b>
-          <span class="rk__sub">${esc(sch.name || '')} · ${esc((t.majors || []).join('、') || t.dept || '')}</span>
+          <span class="rk__sub">${esc(sch.name || '')}<i class="sep">·</i>${esc((t.majors || []).join('、') || t.dept || '')}</span>
         </div>
-        <div class="rk__l2">审核成果 ${cnt} 件 · 指导学生 ${t.students || 0} 人</div>
+        <div class="rk__l2">审核成果 ${cnt} 件<i class="sep">·</i>指导学生 ${t.students || 0} 人</div>
       </a>`;
     };
 
@@ -103,13 +103,13 @@
     }).join('');
 
     return `
-      <div class="sec"><h2>学生榜<em>${esc(myCity)} · 共 ${stuTotal} 位</em></h2></div>
+      <div class="sec"><h2>学生榜<em>${esc(myCity)}<i class="sep">·</i>共 ${stuTotal} 位</em></h2></div>
       <div class="px">
         ${groupByDay((d) => recs.filter((r) => r.date === d)
           .map((r) => IDX.student[r.studentId]).filter(Boolean).map(studentRow), '当日暂无推荐')}
       </div>
 
-      <div class="sec"><h2>教师榜<em>${esc(myCity)} · 共 ${tchTotal} 位</em></h2></div>
+      <div class="sec"><h2>教师榜<em>${esc(myCity)}<i class="sep">·</i>共 ${tchTotal} 位</em></h2></div>
       <div class="px" style="padding-bottom:24px">
         ${groupByDay((d) => teacherOfDay(d).map((t) => teacherRow(t, teacherCnt(t))), '暂无教师')}
       </div>`;
@@ -537,20 +537,20 @@
           <h1 class="wd__t">${esc(w.title)}</h1>
           <div class="wd__line wd__org">
             <a class="wd__clink" href="#/school/${esc(w.schoolId || '')}" data-link>${esc(sch.name || '')}</a>
-            <i>·</i>
+            <i class="sep">·</i>
             <a class="wd__clink" href="#/major/${esc(w.majorId || '')}" data-link>${esc(mj.name || '')}</a>
           </div>
           <div class="wd__line wd__org">
-            ${w.semester ? `<span>${esc(w.semester)}</span><i>·</i>` : ''}
+            ${w.semester ? `<span>${esc(w.semester)}</span><i class="sep">·</i>` : ''}
             ${w.courseId && IDX.course[w.courseId]
               ? `<a class="wd__clink" href="#/course/${esc(w.courseId)}" data-link>${esc(IDX.course[w.courseId].name)}</a>`
               : '<span>—</span>'}
           </div>
           <div class="wd__line wd__line--meta">
             <a class="wd__clink" href="#/space/${esc(st.id || '')}" data-link>${esc(st.name || '')}</a>
-            ${t.name ? `<i>·</i><a class="wd__clink" href="#/teacher/${esc(t.id || '')}" data-link>${esc(t.name)}</a>` : ''}
-            ${w.buildTime ? `<i>·</i><span>${w.buildTime * 8} 小时</span>` : ''}
-            ${w.teacherScore ? `<i>·</i><span>${w.teacherScore} 分</span>` : ''}
+            ${t.name ? `<i class="sep">·</i><a class="wd__clink" href="#/teacher/${esc(t.id || '')}" data-link>${esc(t.name)}</a>` : ''}
+            ${w.buildTime ? `<i class="sep">·</i><span>${w.buildTime * 8} 小时</span>` : ''}
+            ${w.teacherScore ? `<i class="sep">·</i><span>${w.teacherScore} 分</span>` : ''}
           </div>
         </div>
 
@@ -684,10 +684,12 @@
       ${href ? `<a class="cmt__av" href="${esc(href)}" data-link aria-label="${esc(u.name)}">${av}</a>` : `<span class="cmt__av">${av}</span>`}
       <div class="cmt__b">
         <div class="cmt__h">${href ? `<a class="cmt__nm" href="${esc(href)}" data-link>${nm}</a>` : nm}<time>${relTime(c.createdAt)}</time></div>
-        <div class="cmt__t">${esc(c.content)}</div>
-        <div class="cmt__f">
-          <button data-cmtlike="${c.id}">${icon('heart')}${c.likes}</button>
-          ${isReply ? '' : '<button data-creply="' + c.id + '">回复</button>'}
+        <div class="cmt__trow">
+          <span class="cmt__t">${esc(c.content)}</span>
+          <span class="cmt__f">
+            <button data-cmtlike="${c.id}">${icon('heart')}${c.likes}</button>
+            ${isReply ? '' : '<button data-creply="' + c.id + '">回复</button>'}
+          </span>
         </div>
         ${c.children && c.children.length ? `<div class="cmt__re">${c.children.map((x) => cmtItem(x, true)).join('')}</div>` : ''}
       </div>
@@ -1106,13 +1108,11 @@
           <div class="px">${list.map((j) => UI.jobCard(j)).join('')}</div>` : '');
 
         main.innerHTML = `
-          <div class="note ${degraded ? 'note--a' : 'note--b'} jobnote">${icon(degraded ? 'alert' : 'shield')}
-            <span>${degraded
-              ? '你暂未满足专业岗位的准入要求，以下为进阶岗位与通用辅助岗。补齐能力后可见更多岗位。'
-              : `您选择的是${esc(dirName)}方向，有 <b class="jn__num">${pass.length}</b> 个<b class="jn__key">岗位匹配</b>`}</span></div>
-          ${block('达标岗位', `${pass.length} 个 · 可直接投递`, pass)}
-          ${block('进阶岗位', `${adv.length} 个 · 补齐能力后可投递`, adv)}
-          ${block('通用辅助岗', `${general.length} 个 · 无需能力准入`, general)}
+          ${degraded ? `<div class="note note--a jobnote">${icon('alert')}
+            <span>你暂未满足专业岗位的准入要求，以下为进阶岗位与通用辅助岗。补齐能力后可见更多岗位。</span></div>` : ''}
+          ${block('达标岗位', `${pass.length} 个<i class="sep">·</i>可直接投递`, pass)}
+          ${block('进阶岗位', `${adv.length} 个<i class="sep">·</i>补齐能力后可投递`, adv)}
+          ${block('通用辅助岗', `${general.length} 个<i class="sep">·</i>无需能力准入`, general)}
           ${(!pass.length && !adv.length && !general.length) ? `<div class="px">${UI.empty('暂无可投递岗位', '', 'jobs')}</div>` : ''}`;
       }
 
@@ -1381,7 +1381,7 @@
             <div class="g1">
               <div style="font-size:17px;font-weight:700;line-height:1.4">${esc(j.name)}</div>
               <div class="job__co" style="margin-top:5px"><a class="job__colink" href="#/company/${esc(j.companyId || '')}" data-link>${esc(co.name)}</a>${co.verified ? `<i>${icon('shield')}已认证</i>` : ''}</div>
-              <div class="job__co">${esc(j.city)} · ${esc(j.edu)} · 招 ${j.headcount} 人</div>
+              <div class="job__co">${esc(j.city)}<i class="sep">·</i>${esc(j.edu)}<i class="sep">·</i>招 ${j.headcount} 人</div>
             </div>
           </div>
           <div class="between mt12">
@@ -1520,7 +1520,7 @@
           </div>
           <div class="pk2__schools">
             <div class="pk2__shd">
-              <span>${esc(curCity.replace('市', ''))} · ${schools.length} 所</span>
+              <span>${esc(curCity.replace('市', ''))}<i class="sep">·</i>${schools.length} 所</span>
               <button class="pk2__all" data-cityall>${schools.every((x) => sel.has(x.id)) ? '取消全选' : '全选'}</button>
             </div>
             ${schools.map((x) => `<button class="pk-school${sel.has(x.id) ? ' on' : ''}" data-sid="${esc(x.id)}">
@@ -1770,7 +1770,7 @@
             <img src="${esc(s.avatar)}" alt="">
             <div class="me-hd__n">
               <h1>${esc(s.name)}</h1>
-              <p>${esc(sch.name || '')} · ${esc(mj.name || '')} · ${esc(s.grade)}级</p>
+              <p>${esc(sch.name || '')}<i class="sep">·</i>${esc(mj.name || '')}<i class="sep">·</i>${esc(s.grade)}级</p>
             </div>
             <a class="me-hd__fav" href="#/me/favs" data-link aria-label="我的收藏">${icon('bookmark', 'ico', 20)}</a>
           </div>
@@ -1808,12 +1808,12 @@
         <div class="grp" style="margin-top:12px">
           <a class="cell" href="#/me/applications" data-link>
             <span class="cell__ico b">${icon('file')}</span>
-            <div class="cell__b"><b>我的投递</b><span>${(DB.works.applications || []).length} 份简历 · ${(DB.works.applications || []).filter((x) => x.status === '邀请面试' || x.status === '感兴趣').length} 个待处理</span></div>
+            <div class="cell__b"><b>我的投递</b><span>${(DB.works.applications || []).length} 份简历<i class="sep">·</i>${(DB.works.applications || []).filter((x) => x.status === '邀请面试' || x.status === '感兴趣').length} 个待处理</span></div>
             <span class="cell__v">${icon('chevron')}</span>
           </a>
           <a class="cell" href="#/me/works" data-link>
             <span class="cell__ico j">${icon('film')}</span>
-            <div class="cell__b"><b>我的成果</b><span>${myWorks.length} 件${pending ? ` · ${pending} 件待审核` : ''}</span></div>
+            <div class="cell__b"><b>我的成果</b><span>${myWorks.length} 件${pending ? `<i class="sep">·</i>${pending} 件待审核` : ''}</span></div>
             <span class="cell__v">${icon('chevron')}</span>
           </a>
           <a class="cell" href="#/settings" data-link>
@@ -1937,7 +1937,7 @@
             <div class="pg-rows">
               <div class="pg-row">
                 <span>专业能力</span>
-                <b>${profWorks.length} 件成果 · ${profPct}% 达成</b>
+                <b>${profWorks.length} 件成果<i class="sep">·</i>${profPct}% 达成</b>
               </div>
               <div class="pg-row">
                 <span>综合素养</span>
@@ -1987,7 +1987,7 @@
                 <b>${majorRank.rank}<em>/ ${majorRank.total}</em></b>
               </div>
             </div>
-            <p class="pg-note">按各人意向岗位的达成度计算 · 超过全校 ${beatPct}% 的同学</p>
+            <p class="pg-note">按各人意向岗位的达成度计算<i class="sep">·</i>超过全校 ${beatPct}% 的同学</p>
           </div>
         </main>
         ${UI.tabbar('me')}`;

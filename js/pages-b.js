@@ -245,7 +245,7 @@
           ${[
             ['已提交', '刚刚', true],
             ['AI 初评', '预计 1 分钟内', false],
-            ['教师复核 · ' + esc(t.name || ''), '预计 1 个工作日内', false],
+            ['教师复核<i class="sep">·</i>' + esc(t.name || ''), '预计 1 个工作日内', false],
           ].map(([n, d, done], i) => `
             <div style="display:flex;gap:10px;padding-bottom:${i < 2 ? '12px' : '0'};position:relative">
               <div style="display:flex;flex-direction:column;align-items:center;flex:0 0 auto">
@@ -380,7 +380,7 @@
             <img src="${esc(s.avatar)}" alt="" style="width:58px;height:58px;border-radius:14px">
             <div class="g1">
               <div style="font-size:19px;font-weight:700;letter-spacing:-.2px">${esc(s.name)}${empTag(s.employed)}</div>
-              <div style="font-size:13.5px;color:var(--ink-3);margin-top:4px">${esc(sch.name)} · ${esc(mj.name)} · ${s.grade} 级</div>
+              <div style="font-size:13.5px;color:var(--ink-3);margin-top:4px">${esc(sch.name)}<i class="sep">·</i>${esc(mj.name)}<i class="sep">·</i>${s.grade} 级</div>
             </div>
             <div style="text-align:right;flex:0 0 auto">
               <b style="font-size:22px;font-weight:700;color:var(--brand);letter-spacing:-.6px">${total}<span style="font-size:12px">%</span></b>
@@ -437,11 +437,11 @@
               </div>
               <div class="cv-p__sub">
                 <span>${esc(w.semester || '—')}</span>
-                <i>·</i>
+                <i class="sep">·</i>
                 ${w.courseId && IDX.course[w.courseId]
                   ? `<a class="cv-clink" href="#/course/${esc(w.courseId)}" data-link>${esc(IDX.course[w.courseId].name)}</a>`
                   : `<span>${esc(mid(w))}</span>`}
-                <i>·</i>
+                <i class="sep">·</i>
                 ${w.teacherId
                   ? `<a href="#/teacher/${w.teacherId}" data-link>${esc(tc.name || '—')}</a>`
                   : `<span>${esc(tc.name || '—')}</span>`}
@@ -459,7 +459,7 @@
               </div>
               <div class="cv-p__sub">
                 <span>${esc(w.semester || '—')}</span>
-                <i>·</i>
+                <i class="sep">·</i>
                 ${w.teacherId
                   ? `<a href="#/teacher/${w.teacherId}" data-link>${esc(tc.name || '—')}</a>`
                   : `<span>${esc(tc.name || '—')}</span>`}
@@ -472,7 +472,7 @@
           <div class="cv-sec">
             <div class="cv-sec__hd">
               <b>专业能力</b>
-              <em>${prof.length} 项 · 累计 ${profHours} 小时</em>
+              <em>${prof.length} 项<i class="sep">·</i>累计 ${profHours} 小时</em>
             </div>
             <div class="cv-pth">
               <span>成果名称</span>
@@ -679,7 +679,7 @@
             <img src="${esc(w.cover)}" alt="" style="width:88px;height:66px;object-fit:cover;border-radius:8px;flex:0 0 auto">
             <div class="g1" style="min-width:0">
               <div style="font-size:15.5px;font-weight:600;line-height:1.45">${esc(w.title)}</div>
-              <div style="font-size:13px;color:var(--ink-4);margin-top:4px">${esc(w.type)} · ${esc(w.semester)}</div>
+              <div style="font-size:13px;color:var(--ink-4);margin-top:4px">${esc(w.type)}<i class="sep">·</i>${esc(w.semester)}</div>
               <div class="rowf" style="gap:6px;margin-top:6px">${badge}
                 ${w.status === 'approved' ? `<span style="font-size:13px;color:var(--ink-4)">复核 ${w.teacherScore} 分</span>` : ''}
               </div>
@@ -842,7 +842,7 @@
             <img src="${esc(s.avatar)}" alt="">
             <div class="me-hd__n">
               <h1>${esc(s.name)}${empTag(s.employed)}</h1>
-              <p>${sch.id ? `<a class="me-hd__lk" href="#/school/${esc(sch.id)}" data-link>${esc(sch.short)}</a>` : esc(sch.short || '')} · ${mj.id ? `<a class="me-hd__lk" href="#/major/${esc(mj.id)}" data-link>${esc(mj.name)}</a>` : esc(mj.name || '')}${s.grade ? ` · <span class="me-hd__grade">${esc(String(s.grade))} 级</span>` : ''}</p>
+              <p>${sch.id ? `<a class="me-hd__lk" href="#/school/${esc(sch.id)}" data-link>${esc(sch.short)}</a>` : esc(sch.short || '')}<i class="sep">·</i>${mj.id ? `<a class="me-hd__lk" href="#/major/${esc(mj.id)}" data-link>${esc(mj.name)}</a>` : esc(mj.name || '')}${s.grade ? `<i class="sep">·</i><span class="me-hd__grade">${esc(String(s.grade))} 级</span>` : ''}</p>
             </div>
             <button class="btn btn--sm" id="fbtn" style="margin-left:auto;flex:0 0 auto;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff">${followed ? '已关注' : '关注'}</button>
           </div>
@@ -938,7 +938,7 @@
             <img src="${esc(t.avatar)}" alt="">
             <div class="me-hd__n">
               <h1>${esc(t.name)} <span style="font-size:12px;font-weight:400;opacity:.75">${esc(t.title)}</span></h1>
-              <p>${sch.id ? `<a class="me-hd__lk" href="#/school/${esc(sch.id)}" data-link>${esc(sch.short)}</a>` : esc(sch.short || '')} · ${(t.majors && t.majors.length)
+              <p>${sch.id ? `<a class="me-hd__lk" href="#/school/${esc(sch.id)}" data-link>${esc(sch.short)}</a>` : esc(sch.short || '')}<i class="sep">·</i>${(t.majors && t.majors.length)
                 ? t.majors.map((n) => {
                     const mm = IDX.major && Object.values(IDX.major).find((x) => x && x.name === n && x.schoolId === t.schoolId);
                     return mm ? `<a class="me-hd__lk" href="#/major/${esc(mm.id)}" data-link>${esc(n)}</a>` : esc(n);
@@ -1049,7 +1049,7 @@
           <div class="card mjr-list">
             ${majors.map((m) => `<a class="mjr" href="#/major/${esc(m.id)}" data-link>
                 <b class="mjr__n">${esc(m.name)}</b>
-                <span class="mjr__m">${[`学生 ${m.statStudents || 0} 人`, `教师 ${m.statTeachers || 0} 位`].map(esc).join(' · ')}</span>
+                <span class="mjr__m">${[`学生 ${m.statStudents || 0} 人`, `教师 ${m.statTeachers || 0} 位`].map(esc).join('<i class="sep">·</i>')}</span>
                 ${icon('chevron', 'ico', 14)}
               </a>`).join('')}
           </div>
@@ -1071,6 +1071,15 @@
     courses.forEach((c) => (c.partnerCompanies || []).forEach((id) => { if (!coIds.includes(id)) coIds.push(id); }));
     const cos = coIds.map((id) => IDX.company[id]).filter(Boolean).slice(0, 3);
 
+    /* 参与情况：有成果的学生 / 指导过成果的教师 */
+    const students = DB.works.students.filter((x) => x.majorId === mj.id);
+    const statS = mj.statStudents || students.length || 0;
+    const statT = mj.statTeachers || 0;
+    const sJoin = new Set(works.map((x) => x.studentId)).size;
+    const tJoin = new Set(works.map((x) => x.teacherId)).size;
+    const sRate = statS ? Math.round(sJoin / statS * 100) : 0;
+    const tRate = statT ? Math.round(tJoin / statT * 100) : 0;
+
     /* 成果按学期分组（新→旧） */
     const sems = Array.from(new Set(works.map((x) => x.semester || '—'))).sort().reverse();
     const groups = sems.map((sem) => ({ sem, list: works.filter((x) => (x.semester || '—') === sem) }));
@@ -1080,8 +1089,27 @@
       <main class="main">
         <div class="card" style="margin:12px 16px;padding:16px">
           <h2 style="font-size:19px;font-weight:700;line-height:1.35">
-            ${sc.short ? `<a class="mjr__sclk" href="#/school/${esc(sc.id)}" data-link>${esc(sc.short)}</a> · ` : ''}${esc(mj.name)}
+            ${sc.short ? `<a class="mjr__sclk" href="#/school/${esc(sc.id)}" data-link>${esc(sc.short)}</a><i class="sep">·</i>` : ''}${esc(mj.name)}
           </h2>
+        </div>
+
+        <div class="card" style="margin:0 16px 12px;padding:14px 16px">
+          <div class="sch-join" style="margin-top:0;padding-top:0;border-top:0">
+            <div class="sch-join__r">
+              <div class="sch-join__hd">
+                <span>参与指导的学生</span>
+                <b>${sJoin}<em>/ ${statS} 人</em></b>
+              </div>
+              <div class="sch-bar"><i style="width:${sRate}%"></i></div>
+            </div>
+            <div class="sch-join__r">
+              <div class="sch-join__hd">
+                <span>参与指导的教师</span>
+                <b>${tJoin}<em>/ ${statT} 位</em></b>
+              </div>
+              <div class="sch-bar sch-bar--t"><i style="width:${tRate}%"></i></div>
+            </div>
+          </div>
         </div>
 
         <div class="sec"><h3>专业介绍</h3></div>
@@ -1111,7 +1139,7 @@
               <img src="${esc(co.logo || '')}" alt="">
               <div class="co-row__b">
                 <b>${esc(co.name)}</b>
-                <span>${esc(co.industry || '')} · ${esc(co.city || '')}</span>
+                <span>${esc(co.industry || '')}<i class="sep">·</i>${esc(co.city || '')}</span>
               </div>
               ${icon('chevron', 'ico', 14)}
             </a>`).join('')}
@@ -1146,7 +1174,7 @@
                   const tn = IDX.teacher[x.teacherId] || {};
                   return `<div class="mg-row">
                     <a class="mg-t" href="#/work/${x.id}" data-link>${esc(x.title)}</a>
-                    <span class="mg-a">${esc(st.name || '—')} · ${esc(tn.name || '—')}</span>
+                    <span class="mg-a">${esc(st.name || '—')}<i class="sep">·</i>${esc(tn.name || '—')}</span>
                   </div>`;
                 }).join('')}
               </div>
@@ -1211,7 +1239,7 @@
               <img src="${esc(co.logo || '')}" alt="">
               <div class="co-row__b">
                 <b>${esc(co.name)}</b>
-                <span>${esc(co.industry || '')} · ${esc(co.city || '')}</span>
+                <span>${esc(co.industry || '')}<i class="sep">·</i>${esc(co.city || '')}</span>
               </div>
               ${icon('chevron', 'ico', 14)}
             </a>`).join('')}
@@ -1240,7 +1268,7 @@
                   <a class="cw-t" href="#/work/${w.id}" data-link>${esc(w.title)}</a>
                   <div class="cw-sub">
                     <span class="cw-stu">${esc(st.name || '—')}</span>
-                    <i>·</i>
+                    <i class="sep">·</i>
                     <span class="cw-tch">${esc(tn.name || '—')}</span>
                   </div>
                 </div>
@@ -1300,7 +1328,7 @@
       <main class="main">
         <div class="grp" style="margin-top:10px">
           <div class="cell"><span class="cell__ico">${icon('user')}</span>
-            <div class="cell__b"><b>账号资料</b><span>王景浩 · 软件 2201</span></div>
+            <div class="cell__b"><b>账号资料</b><span>王景浩<i class="sep">·</i>软件 2201</span></div>
             <span class="cell__v">${icon('chevron')}</span></div>
           <div class="cell"><span class="cell__ico j">${icon('shield')}</span>
             <div class="cell__b"><b>隐私与可见性</b><span>成果默认仅本校可见</span></div>

@@ -535,10 +535,12 @@ svg:not([class]):not([width]) { width: 16px; height: 16px; flex: 0 0 auto; }
   font-size: 15px; color: var(--ink-2); margin-top: 5px;
 }
 .job__co + .job__co { font-size: 14px; color: var(--ink-4); margin-top: 4px; }
-.job__co i {
+.job__co i:not(.sep) {
   display: inline-flex; align-items: center; gap: 2px;
   font-style: normal; color: var(--brand); font-size: 14px;
 }
+/* 岗位卡里的分隔符保持统一灰、13px */
+.job__co i.sep { color: var(--ink-4) !important; font-size: 13px !important; }
 .job__co i svg { width: 11px; height: 11px; }
 .job__right { flex: 0 0 auto; margin-left: auto; text-align: right; }
 .job__coname { flex: 0 0 auto; }
@@ -1433,7 +1435,7 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 .me-tbl td.c-cap { text-align: left; }
 .me-tbl thead th em.c-lg {
   font-style: normal; font-weight: 400;
-  color: var(--ink-4); font-size: 12px;
+  color: var(--ink-4); font-size: 13px;
 }
 .me-tbl .c-num { text-align: center; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--ink-2); }
 .me-tbl td.pct { font-size: 14px; }
@@ -1471,8 +1473,12 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 .vflow--one { display: block; }
 .vflow--one .vc { width: 100%; margin-bottom: 14px; }
 .vc--wide .vc__media { border-radius: var(--r-md); }
-.vc--wide .vc__body { padding: 11px 14px 12px; }
-.vc--wide .vc__media { margin: 0 14px; width: calc(100% - 28px); }
+.vc--wide .vc__body { padding: 10px 14px 12px; }
+/* 视频贴边：左右与顶部无留白，圆角由卡片裁切 */
+.vc--wide .vc__media {
+  margin: 0; width: 100%;
+  border-radius: 0;
+}
 .vc__trow { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .vc__t2 {
   flex: 1 1 auto; min-width: 0;
@@ -2582,13 +2588,29 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 }
 
 /* 我的：能力表格改为四列自适应，取消横向滚动 */
-.me-tbl table { width: 100%; table-layout: fixed; min-width: 0; }
-.me-tbl thead th, .me-tbl tbody td { white-space: normal; }
-.me-tbl th:nth-child(1), .me-tbl td:nth-child(1) { width: 27%; }
-.me-tbl th:nth-child(2), .me-tbl td:nth-child(2) { width: 43%; }
-.me-tbl th:nth-child(3), .me-tbl td:nth-child(3) { width: 15%; }
-.me-tbl th:nth-child(4), .me-tbl td:nth-child(4) { width: 15%; }
-.me-tbl .c-sem i { white-space: normal; line-height: 1.4; }
+/* 四列固定宽，整体可横向滚动，文字一律不换行 */
+.me-tbl table {
+  width: max-content; min-width: 100%;
+  table-layout: auto; border-collapse: collapse;
+}
+.me-tbl thead th, .me-tbl tbody td {
+  white-space: nowrap; vertical-align: middle;
+}
+/* 第一列按「第 1 学期」四字宽度设定，模块名在其下换行 */
+.me-tbl th:nth-child(1), .me-tbl td:nth-child(1) { width: 78px; }
+.me-tbl th:nth-child(2), .me-tbl td:nth-child(2) { width: 186px; }
+.me-tbl th:nth-child(3), .me-tbl td:nth-child(3) { width: 46px; }
+.me-tbl th:nth-child(4), .me-tbl td:nth-child(4) { width: 58px; }
+/* 学期列的模块名：固定 96px 列宽，模块名自动换行 */
+.me-tbl .c-sem i {
+  white-space: normal; word-break: break-word;
+  font-size: 11.5px; line-height: 1.45;
+}
+.me-tbl .c-sem b { font-size: 14px; white-space: nowrap; }
+.me-tbl thead th:nth-child(1) { white-space: nowrap; }
+/* 窄列的表头与数字收紧 */
+.me-tbl thead th { font-size: 13px; padding: 9px 6px; }
+.me-tbl td.c-num { padding: 11px 6px; font-size: 14px; }
 .me-tbl .c-cap li {
   display: block; white-space: normal; line-height: 1.5;
   padding: 1px 0;
@@ -2842,3 +2864,60 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
   padding: 3px 9px; border-radius: 20px; line-height: 1.4;
   white-space: nowrap;
 }
+
+/* 岗位卡：企业名 + 荣誉胶囊单行，超出省略 */
+.job__co--one {
+  display: flex; align-items: center; gap: 5px;
+  flex-wrap: nowrap; min-width: 0; overflow: hidden;
+}
+.job__co--one .job__coname {
+  flex: 0 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.job__co--one .honor {
+  flex: 0 0 auto; white-space: nowrap;
+}
+/* 建议补齐：单行省略 */
+.job__gap--one { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.job__gap--one > span {
+  flex: 1 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* 评论：正文与点赞/回复同一行，操作靠右 */
+.cmt__trow {
+  display: flex; align-items: flex-end; gap: 10px;
+  margin-top: 6px;
+}
+.cmt__trow .cmt__t { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+.cmt__trow .cmt__f {
+  flex: 0 0 auto; margin-top: 0; gap: 12px;
+  padding-bottom: 1px;
+}
+
+/* 建议补齐：强制单行 */
+.job__gap--one { align-items: center; padding: 7px 10px; }
+.job__gap--one svg { flex: 0 0 auto; margin-top: 0; }
+
+/* 我的：能力表格竖线（每列左侧一条，含表头与合计行） */
+.me-tbl th:nth-child(2), .me-tbl td:nth-child(2),
+.me-tbl th:nth-child(3), .me-tbl td:nth-child(3),
+.me-tbl th:nth-child(4), .me-tbl td:nth-child(4) {
+  border-left: 1px solid var(--line);
+}
+/* 能力项列内的每项也不换行 */
+.me-tbl .c-cap li { white-space: nowrap; }
+
+/* 统一分隔符：字符中点，浅灰，前后 6px */
+.sep {
+  display: inline-block;
+  margin: 0 6px;
+  color: var(--ink-4);
+  font-size: 13px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1;
+  vertical-align: baseline;
+}
+/* 旧的圆点分隔符全部停用 */
+.dotsep { display: none !important; }

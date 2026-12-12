@@ -1797,17 +1797,6 @@
 
 
         <div class="me-sel" style="margin-top:10px">
-          <a class="me-sel__i" href="#/resume/${ME}" data-link>
-            <span>电子简历<i class="me-sel__v">${icon('chevron')}</i></span>
-            <b><em>${passed.length} 件成果</em></b>
-          </a>
-          <a class="me-sel__i" href="#/me/progress" data-link>
-            <span>能力画像<i class="me-sel__v">${icon('chevron')}</i></span>
-            <b><em>轨迹与同专业对比</em></b>
-          </a>
-        </div>
-
-        <div class="me-sel" style="margin-top:10px">
           <div class="me-sel__i me-sel__i--ro">
             <span>岗位达成度<i class="me-sel__v">${icon('chevron')}</i></span>
             <b><em class="me-sel__ro">${dirRate}%</em></b>
@@ -1816,6 +1805,17 @@
             <span>期望薪资<i class="me-sel__v">${icon('chevron')}</i></span>
             <b><em id="valSalary">${salaryOf(s)}</em></b>
           </button>
+        </div>
+
+        <div class="me-sel" style="margin-top:10px">
+          <a class="me-sel__i" href="#/resume/${ME}" data-link>
+            <span>电子简历<i class="me-sel__v">${icon('chevron')}</i></span>
+            <b><em>${passed.length} 件成果</em></b>
+          </a>
+          <a class="me-sel__i" href="#/me/progress" data-link>
+            <span>能力画像<i class="me-sel__v">${icon('chevron')}</i></span>
+            <b><em>轨迹与同专业对比</em></b>
+          </a>
         </div>
 
         <div class="grp" style="margin-top:12px">
@@ -1941,54 +1941,124 @@
       const majorRank = rankOf(sameStu);
       const beatPct = Math.round(((schoolRank.total - schoolRank.rank) / Math.max(1, schoolRank.total - 1)) * 100);
 
+      /* 当前能力最匹配的岗位（排除意向岗位本身，按达成度降序） */
+      const allJobs = (DB.base.jobs || []).filter((x) => !x.general);
+      const intentName = jobName(job.name);
+      const cand = allJobs
+        .map((x) => ({ j: x, m: Q.jobMatch(x.id, ME) }))
+        .filter((x) => x.j.id !== job.id && jobName(x.j.name) !== intentName)
+        .sort((a, b) => b.m - a.m);
+      const best = cand[0] || { j: job, m: total };
+
+      /* 能力现状 vs 意向岗位：超出则表扬，不足则鼓励 */
+      const gapVal = best.m - profPct;
+      let verdict = '';
+      let verdictTone = 'ahead';
+      if (gapVal >= 5) {
+        verdictTone = 'ahead';
+        verdict = `你的能力已经能覆盖更高要求的「${jobName(best.j.name) || '相关'}」岗位，达成度 ${best.m}%，比意向岗位高出 ${gapVal} 个百分点——把目标往上调一档，机会更大。`;
+      } else if (gapVal <= -5) {
+        verdictTone = 'behind';
+        verdict = `距意向岗位还差 ${Math.abs(gapVal)} 个百分点，主要缺口在个别专业能力上。补齐这几项，下一轮就能达标，别急。`;
+      } else {
+        verdictTone = 'flat';
+        verdict = `你的能力与意向岗位基本吻合（${profPct}%），先把现有成果打磨透，再往更高要求的岗位试探。`;
+      }
+
       const html = `
         ${UI.head({ back: true, title: '能力画像' })}
         <main class="main">
           <div class="px" style="padding-top:12px">
-            <div class="pg-hero">
-              <div class="pg-hero__i">
-                <span>意向岗位</span>
-                <b>${esc(jobName(job.name) || '未设定')}</b>
+            <div class="pg-plan">
+              <div class="pg-plan__hd">
+                <span class="pg-plan__tag pg-plan__tag--a">意向</span>
+                <div class="pg-plan__cells">
+                  <div class="pg-plan__c">
+                    <span>岗位</span>
+                    <b>${esc(jobName(job.name) || '未设定')}</b>
+                  </div>
+                  <div class="pg-plan__c">
+                    <span>达成度</span>
+                    <b class="tone-brand">${profPct}<em>%</em></b>
+                  </div>
+                  <div class="pg-plan__c">
+                    <span>期望薪资</span>
+                    <b class="tone-wine">${salaryOf(s)}</b>
+                  </div>
+                </div>
               </div>
-              <div class="pg-hero__i">
-                <span>专业能力达成度</span>
-                <b>${profPct}<em>%</em></b>
+
+              <div class="pg-plan__verdict pg-plan__verdict--${verdictTone}">
+                ${icon(verdictTone === 'ahead' ? 'sparkle' : verdictTone === 'behind' ? 'target' : 'info', 'ico', 15)}
+                <p>${esc(verdict)}</p>
               </div>
-              <div class="pg-hero__i">
-                <span>累计投入</span>
-                <b>${profHours}<em>小时</em></b>
+
+              <div class="pg-plan__hd pg-plan__hd--b">
+                <span class="pg-plan__tag pg-plan__tag--b">匹配</span>
+                <div class="pg-plan__cells">
+                  <div class="pg-plan__c">
+                    <span>岗位</span>
+                    <b>${esc(jobName(best.j.name) || '—')}</b>
+                  </div>
+                  <div class="pg-plan__c">
+                    <span>达成度</span>
+                    <b class="tone-brand">${best.m}<em>%</em></b>
+                  </div>
+                  <div class="pg-plan__c">
+                    <span>薪资</span>
+                    <b class="tone-jade">${esc(best.j.salary || '—')}</b>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
           <div class="card pg-sec" style="margin:12px 14px;padding:16px">
             <b class="pg-sec__t">能力构成</b>
-            <div class="pg-rows">
-              <div class="pg-row">
-                <span>专业能力</span>
-                <b>${profWorks.length} 件成果<i class="sep">·</i>${profPct}% 达成</b>
+            <div class="pg-caps">
+              <div class="pg-cap">
+                <span class="pg-cap__n">专业能力<i class="pg-cap__d"></i></span>
+                <b class="pg-cap__v">${profWorks.length}<em>件</em></b>
+                <u class="pg-cap__u">${profHours} 小时</u>
               </div>
-              <div class="pg-row">
-                <span>综合素养</span>
-                <b>${socWorks.length} 件成果</b>
+              <div class="pg-cap">
+                <span class="pg-cap__n">综合素养<i class="pg-cap__d pg-cap__d--jade"></i></span>
+                <b class="pg-cap__v">${socWorks.length}<em>件</em></b>
+                <u class="pg-cap__u">素养类作品</u>
               </div>
-              <div class="pg-row${spWorks.length ? '' : ' pg-row--none'}">
-                <span>特色专长</span>
-                <b>${spWorks.length ? spWorks.length + ' 件成果' : '暂无'}</b>
+              <div class="pg-cap">
+                <span class="pg-cap__n">特色专长<i class="pg-cap__d pg-cap__d--gold"></i></span>
+                <b class="pg-cap__v">${spWorks.length}<em>件</em></b>
+                <u class="pg-cap__u">${spWorks.length ? '专项作品' : '持续积累'}</u>
               </div>
             </div>
             <p class="pg-note">专业能力达成度只统计岗位要求的专业能力类技能，不含素养与专长</p>
+          </div>
+
+          <div class="card pg-sec pg-rankcard" style="margin:12px 14px;padding:16px">
+            <b class="pg-sec__t">排名</b>
+            <div class="pg-rank">
+              <div class="pg-rank__i">
+                <span>全校排名</span>
+                <b>${schoolRank.rank}<em>/ ${schoolRank.total}</em></b>
+              </div>
+              <div class="pg-rank__i">
+                <span>同专业排名</span>
+                <b>${majorRank.rank}<em>/ ${majorRank.total}</em></b>
+              </div>
+            </div>
+            <p class="pg-note">按各人意向岗位的达成度计算<i class="sep">·</i>超过全校 ${beatPct}% 的同学</p>
           </div>
 
           <div class="card pg-sec" style="margin:12px 14px;padding:16px">
             <b class="pg-sec__t">成长轨迹</b>
             <p class="pg-note2">按学期累计成果折算，越靠后越高</p>
             <div class="rowf" style="gap:14px;margin:4px 0 8px">
-              <span class="rowf" style="gap:4px;font-size:12px;color:var(--ink-3)">
-                <span style="width:8px;height:8px;border-radius:2px;background:#0a4e8b"></span>专业能力
+              <span class="pg-lgd">
+                <span class="pg-lgd__d" style="background:#0a4e8b"></span>专业能力
               </span>
-              <span class="rowf" style="gap:4px;font-size:12px;color:var(--ink-3)">
-                <span style="width:8px;height:8px;border-radius:2px;background:#0f7f6b"></span>综合素养
+              <span class="pg-lgd">
+                <span class="pg-lgd__d" style="background:#0f7f6b"></span>综合素养
               </span>
             </div>
             ${sems.length ? UI.lineChart({
@@ -2004,20 +2074,6 @@
             }) : UI.empty('暂无学期数据', '', 'chart')}
           </div>
 
-          <div class="card pg-sec" style="margin:12px 14px 18px;padding:16px">
-            <b class="pg-sec__t">排名</b>
-            <div class="pg-rank">
-              <div class="pg-rank__i">
-                <span>全校排名</span>
-                <b>${schoolRank.rank}<em>/ ${schoolRank.total}</em></b>
-              </div>
-              <div class="pg-rank__i">
-                <span>同专业排名</span>
-                <b>${majorRank.rank}<em>/ ${majorRank.total}</em></b>
-              </div>
-            </div>
-            <p class="pg-note">按各人意向岗位的达成度计算<i class="sep">·</i>超过全校 ${beatPct}% 的同学</p>
-          </div>
         </main>
         ${UI.tabbar('me')}`;
 

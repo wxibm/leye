@@ -222,7 +222,7 @@ svg:not([class]):not([width]) { width: 16px; height: 16px; flex: 0 0 auto; }
 .bar--thin { height: 4px; }
 
 /* 分节标题 */
-.sec { padding: 18px 14px 10px; display: flex; align-items: center; justify-content: space-between; }
+.sec { padding: 14px 14px 8px; display: flex; align-items: center; justify-content: space-between; }
 .sec h2 { font-size: 19px; font-weight: 700; letter-spacing: 0.2px; }
 .sec h2 em { font-style: normal; font-size: 14.5px; color: var(--ink-4); font-weight: 500; margin-left: 6px; }
 
@@ -539,8 +539,8 @@ svg:not([class]):not([width]) { width: 16px; height: 16px; flex: 0 0 auto; }
   display: inline-flex; align-items: center; gap: 2px;
   font-style: normal; color: var(--brand); font-size: 14px;
 }
-/* 岗位卡里的分隔符保持统一灰、13px */
-.job__co i.sep { color: var(--ink-4) !important; font-size: 13px !important; }
+/* 岗位卡里的分隔符：仅锁颜色，字号跟随父级 */
+.job__co i.sep { color: var(--ink-4) !important; font-size: 1em !important; }
 .job__co i svg { width: 11px; height: 11px; }
 .job__right { flex: 0 0 auto; margin-left: auto; text-align: right; }
 .job__coname { flex: 0 0 auto; }
@@ -1126,7 +1126,7 @@ input.inp { min-height: 0; height: 46px; }
 }
 /* 第一排：作者 / 指导教师 / 学校·学院 */
 .wd__line {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 0; flex-wrap: wrap;
   margin-top: 9px; font-size: 14px; color: var(--ink-3);
 }
 .wd__who {
@@ -1140,7 +1140,7 @@ a.wd__who:active { opacity: .65; }
 
 /* 第二排：学期 / 课程 / 制作时长 */
 .wd__line--meta {
-  margin-top: 7px; gap: 2px 11px; flex-wrap: wrap;
+  margin-top: 7px; gap: 2px 0; flex-wrap: wrap;
   font-size: 12.5px; color: var(--ink-4);
   line-height: 1.5; min-width: 0; letter-spacing: -.1px;
 }
@@ -1150,8 +1150,8 @@ a.wd__who:active { opacity: .65; }
   white-space: nowrap;
 }
 .wd__line--meta span > a { display: inline; }
-.wd__line--meta span + span { position: relative; padding-left: 8px; margin-left: 8px; }
-.wd__line--meta span + span::before {
+.wd__line--meta span + span { position: relative; padding-left: 0; margin-left: 0; }
+.wd__line--meta span + span::before { display: none; content: none;
   content: ''; position: absolute; left: 0; top: 50%; margin-top: -5px;
   width: 1px; height: 10px; background: var(--line);
 }
@@ -1991,7 +1991,7 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 
 /* 能力画像：累计投入卡片 */
 .invest {
-  margin: 12px 16px; padding: 16px;
+  margin: 12px 14px; padding: 16px;
   border-radius: var(--r-lg);
   background: linear-gradient(135deg, #0a4e8b, #1668b3);
   color: #fff;
@@ -2454,7 +2454,7 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 
 /* 成果详情：两行元信息（无图标） */
 .wd__line.wd__org {
-  display: flex; align-items: center; flex-wrap: nowrap; gap: 3px 6px;
+  display: flex; align-items: center; flex-wrap: nowrap; gap: 0;
   margin-top: 6px; font-size: 13px; color: var(--ink-3);
   min-width: 0; overflow: hidden;
 }
@@ -2463,7 +2463,7 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
   font-style: normal; color: var(--ink-4); opacity: .7;
 }
 .wd__line--meta {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 3px 8px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 3px 0;
   margin-top: 5px; font-size: 12.5px; color: var(--ink-4);
 }
 .wd__line--meta > i {
@@ -2483,7 +2483,7 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 
 /* 成果详情：评分（AI 初评 / 教师复核，按来源分块） */
 .sc {
-  margin: 14px 16px; padding: 16px;
+  margin: 12px 14px; padding: 14px;
   background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg);
 }
 .sc__hd { margin-bottom: 4px; }
@@ -2911,9 +2911,9 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 /* 统一分隔符：字符中点，浅灰，前后 6px */
 .sep {
   display: inline-block;
-  margin: 0 6px;
+  margin: 0 .38em;
   color: var(--ink-4);
-  font-size: 13px;
+  font-size: 1em;
   font-weight: 400;
   font-style: normal;
   line-height: 1;
@@ -2921,3 +2921,11 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 }
 /* 旧的圆点分隔符全部停用 */
 .dotsep { display: none !important; }
+
+/* ============================================================
+   间距刻度统一：L=16（主视觉卡）/ M=14（列表卡与页面留白）/ S=10
+   ============================================================ */
+/* 列表卡片内边距统一到 14px */
+.cv-p { padding: 13px 14px 12px; }
+/* 卡片内部紧凑行统一 */
+.card > .mjr-list, .card.mjr-list { padding: 0 14px; }

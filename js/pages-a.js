@@ -1324,11 +1324,11 @@
           <h1 style="font-size:21px;font-weight:700;margin-top:11px;line-height:1.4">${esc(pol.title)}</h1>
           <div style="font-size:15px;color:var(--brand);font-weight:700;margin-top:9px">${esc(pol.amount)}</div>
         </div>
-        <div class="card" style="margin:12px 16px;padding:16px">
+        <div class="card" style="margin:12px 14px;padding:16px">
           <b style="font-size:16px;display:block;margin-bottom:9px">政策要点</b>
           <p style="font-size:15px;line-height:1.85;color:var(--ink-2)">${esc(pol.desc)}</p>
         </div>
-        <div class="card" style="margin:12px 16px;padding:16px">
+        <div class="card" style="margin:12px 14px;padding:16px">
           <b style="font-size:16px;display:block;margin-bottom:10px">覆盖内容</b>
           <div class="rowf" style="gap:7px;flex-wrap:wrap">
             ${pol.tags.map((t) => `<span class="tag tag--b" style="height:26px;padding:0 11px;font-size:13.5px">${esc(t)}</span>`).join('')}
@@ -1932,7 +1932,7 @@
             </div>
           </div>
 
-          <div class="card pg-sec" style="margin:12px 16px;padding:16px">
+          <div class="card pg-sec" style="margin:12px 14px;padding:16px">
             <b class="pg-sec__t">能力构成</b>
             <div class="pg-rows">
               <div class="pg-row">
@@ -1951,7 +1951,7 @@
             <p class="pg-note">专业能力达成度只统计岗位要求的专业能力类技能，不含素养与专长</p>
           </div>
 
-          <div class="card pg-sec" style="margin:12px 16px;padding:16px">
+          <div class="card pg-sec" style="margin:12px 14px;padding:16px">
             <b class="pg-sec__t">成长轨迹</b>
             <p class="pg-note2">按学期累计成果折算，越靠后越高</p>
             <div class="rowf" style="gap:14px;margin:4px 0 8px">
@@ -1975,7 +1975,7 @@
             }) : UI.empty('暂无学期数据', '', 'chart')}
           </div>
 
-          <div class="card pg-sec" style="margin:12px 16px 20px;padding:16px">
+          <div class="card pg-sec" style="margin:12px 14px 18px;padding:16px">
             <b class="pg-sec__t">排名</b>
             <div class="pg-rank">
               <div class="pg-rank__i">

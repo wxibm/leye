@@ -380,7 +380,7 @@
             <img src="${esc(s.avatar)}" alt="" style="width:58px;height:58px;border-radius:14px">
             <div class="g1">
               <div style="font-size:19px;font-weight:700;letter-spacing:-.2px">${esc(s.name)}${empTag(s.employed)}</div>
-              <div style="font-size:13.5px;color:var(--ink-3);margin-top:4px">${esc(sch.name)}<i class="sep">·</i>${esc(mj.name)}<i class="sep">·</i>${s.grade} 级</div>
+              <div style="font-size:13.5px;color:var(--ink-3);margin-top:4px">${esc(sch.name)}<i class="sep">·</i>${esc(mj.name)}<i class="sep">·</i>${String(s.grade).slice(-2)} 级</div>
             </div>
             <div style="text-align:right;flex:0 0 auto">
               <b style="font-size:22px;font-weight:700;color:var(--brand);letter-spacing:-.6px">${total}<span style="font-size:12px">%</span></b>
@@ -842,7 +842,7 @@
             <img src="${esc(s.avatar)}" alt="">
             <div class="me-hd__n">
               <h1>${esc(s.name)}${empTag(s.employed)}</h1>
-              <p>${sch.id ? `<a class="me-hd__lk" href="#/school/${esc(sch.id)}" data-link>${esc(sch.short)}</a>` : esc(sch.short || '')}<i class="sep">·</i>${mj.id ? `<a class="me-hd__lk" href="#/major/${esc(mj.id)}" data-link>${esc(mj.name)}</a>` : esc(mj.name || '')}${s.grade ? `<i class="sep">·</i><span class="me-hd__grade">${esc(String(s.grade))} 级</span>` : ''}</p>
+              <p>${sch.id ? `<a class="me-hd__lk" href="#/school/${esc(sch.id)}" data-link>${esc(sch.short)}</a>` : esc(sch.short || '')}<i class="sep">·</i>${mj.id ? `<a class="me-hd__lk" href="#/major/${esc(mj.id)}" data-link>${esc(mj.name)}</a>` : esc(mj.name || '')}${s.grade ? `<i class="sep">·</i><span class="me-hd__grade">${esc(String(s.grade).slice(-2))} 级</span>` : ''}</p>
             </div>
             <button class="btn btn--sm" id="fbtn" style="margin-left:auto;flex:0 0 auto;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff">${followed ? '已关注' : '关注'}</button>
           </div>
@@ -1008,7 +1008,7 @@
     const html = `
       ${UI.head({ back: true, title: '学校简介' })}
       <main class="main">
-        <div class="card" style="margin:12px 16px;padding:16px">
+        <div class="card" style="margin:12px 14px;padding:16px">
           <div class="sch-hd">
             <img src="${esc(sc.logo || '')}" alt="">
             <div class="sch-hd__b">
@@ -1087,13 +1087,13 @@
     const html = `
       ${UI.head({ back: true, title: '专业简介' })}
       <main class="main">
-        <div class="card" style="margin:12px 16px;padding:16px">
+        <div class="card" style="margin:12px 14px;padding:16px">
           <h2 style="font-size:19px;font-weight:700;line-height:1.35">
             ${sc.short ? `<a class="mjr__sclk" href="#/school/${esc(sc.id)}" data-link>${esc(sc.short)}</a><i class="sep">·</i>` : ''}${esc(mj.name)}
           </h2>
         </div>
 
-        <div class="card" style="margin:0 16px 12px;padding:14px 16px">
+        <div class="card" style="margin:0 14px 10px;padding:14px 16px">
           <div class="sch-join" style="margin-top:0;padding-top:0;border-top:0">
             <div class="sch-join__r">
               <div class="sch-join__hd">
@@ -1205,7 +1205,7 @@
     const html = `
       ${UI.head({ back: true, title: '课程简介' })}
       <main class="main">
-        <div class="card" style="margin:12px 16px;padding:16px">
+        <div class="card" style="margin:12px 14px;padding:16px">
           <h2 style="font-size:19px;font-weight:700;line-height:1.35">${esc(c.name)}</h2>
           <div class="course-grid">
             <div class="course-grid__i">
@@ -1293,7 +1293,7 @@
     const html = `
       ${UI.head({ back: true, title: '企业简介' })}
       <main class="main">
-        <div class="card" style="margin:12px 16px;padding:16px">
+        <div class="card" style="margin:12px 14px;padding:16px">
           <div class="co-hd">
             <img src="${esc(c.logo)}" alt="">
             <div class="co-hd__b">

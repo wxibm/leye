@@ -255,6 +255,8 @@
     feed(opts) {
       const o = opts || {};
       let arr = (DB.works.works || []).filter((w) => {
+        /* 专业目录补齐的成果只在专业/课程页展示，不进推荐流 */
+        if (w.internal && !o.internal) return false;
         /* 按城市浏览时不做 visibility 限制（城市频道本身是公开浏览） */
         if (o.city) {
           const sch = IDX.school[w.schoolId];

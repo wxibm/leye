@@ -496,15 +496,15 @@
 
       <div class="tp__info">
         <div class="tp__who">
-          <img src="${esc(st.avatar || '')}" alt="">
-          <b>${esc(st.name || '')}</b>
+          <a class="tp__avlink" href="#/space/${esc(st.id || w.studentId || '')}" data-link>
+            <img src="${esc(st.avatar || '')}" alt="">
+            <b>${esc(st.name || '')}</b>
+          </a>
           <button class="tp__fl${followed ? ' on' : ''}" data-act="follow" data-w="${w.id}" data-sid="${w.studentId}">${followed ? '已关注' : '关注'}</button>
         </div>
-        <div class="tp__meta">
-          <span class="tp__pill">${esc(sch.short || '')}</span>
-          <span class="tp__pill">${esc(mj.college || mj.name || '')}</span>
-          <span class="tp__pill tp__pill--tch">${icon('user', 'ico', 12)}指导：${esc(t.name || '—')}</span>
-        </div>
+        ${t.name ? `<div class="tp__tch">指导教师 ${
+          t.id ? `<a href="#/teacher/${esc(t.id)}" data-link>${esc(t.name)}</a>` : esc(t.name)
+        }</div>` : ''}
         <h2 class="tp__t">${esc(w.title)}</h2>
         <p class="tp__sum">${esc(w.summary)}</p>
         <div class="tp__tags">
@@ -539,12 +539,16 @@
             <a class="wd__clink" href="#/school/${esc(w.schoolId || '')}" data-link>${esc(sch.name || '')}</a>
             <i>·</i>
             <a class="wd__clink" href="#/major/${esc(w.majorId || '')}" data-link>${esc(mj.name || '')}</a>
-            ${w.courseId && IDX.course[w.courseId] ? `<i>·</i><a class="wd__clink" href="#/course/${esc(w.courseId)}" data-link>${esc(IDX.course[w.courseId].name)}</a>` : ''}
+          </div>
+          <div class="wd__line wd__org">
+            ${w.semester ? `<span>${esc(w.semester)}</span><i>·</i>` : ''}
+            ${w.courseId && IDX.course[w.courseId]
+              ? `<a class="wd__clink" href="#/course/${esc(w.courseId)}" data-link>${esc(IDX.course[w.courseId].name)}</a>`
+              : '<span>—</span>'}
           </div>
           <div class="wd__line wd__line--meta">
             <a class="wd__clink" href="#/space/${esc(st.id || '')}" data-link>${esc(st.name || '')}</a>
             ${t.name ? `<i>·</i><a class="wd__clink" href="#/teacher/${esc(t.id || '')}" data-link>${esc(t.name)}</a>` : ''}
-            ${w.semester ? `<i>·</i><span>${esc(w.semester)}</span>` : ''}
             ${w.buildTime ? `<i>·</i><span>${w.buildTime * 8} 小时</span>` : ''}
             ${w.teacherScore ? `<i>·</i><span>${w.teacherScore} 分</span>` : ''}
           </div>
@@ -561,19 +565,27 @@
 
         <div class="wd__body">${String(w.summary).split(/\n+/).map((x) => `<p>${esc(x)}</p>`).join('')}</div>
 
-        <div class="ai">
-          <div class="ai__k">
-            <b>${icon('sparkle')}AI 初评</b>
-            <span class="tag ${w.similarity > 10 ? 'tag--w' : 'tag--j'}">相似度 ${w.similarity}%</span>
+        <div class="sc">
+          <div class="sc__hd"><b>评分</b></div>
+
+          <div class="sc__blk">
+            <div class="sc__top">
+              <span class="sc__k">AI 初评</span>
+              <b class="sc__v">${w.aiScore || '—'}<em>分</em></b>
+            </div>
+            <div class="sc__bar sc__bar--ai"><i style="width:${clamp(w.aiScore || 0, 0, 100)}%"></i></div>
+            <p class="sc__p">${esc(w.aiComment || '—')}</p>
           </div>
-          <div class="ai__nums">
-            <div><b>${w.aiScore}</b><span>AI 评分</span></div>
-            ${w.teacherScore ? `<div><b>${w.teacherScore}</b><span>教师复核</span></div>` : '<div><span class="tag tag--a">待复核</span></div>'}
+
+          <div class="sc__blk sc__blk--tch">
+            <div class="sc__top">
+              <span class="sc__k">教师复核${t.name ? `<i>${esc(t.name)}</i>` : ''}</span>
+              <b class="sc__v">${w.teacherScore || '—'}<em>分</em></b>
+            </div>
+            <div class="sc__bar"><i style="width:${clamp(w.teacherScore || 0, 0, 100)}%"></i></div>
+            <p class="sc__p">${esc(w.teacherComment || '指导教师尚未填写评语。')}</p>
+            ${(w.teacherScore && w.aiScore) ? `<p class="sc__diff">较 AI 初评 ${w.teacherScore - w.aiScore >= 0 ? '+' : ''}${w.teacherScore - w.aiScore} 分</p>` : ''}
           </div>
-          <p>${esc(w.aiComment)}</p>
-          ${w.teacherComment ? `<div style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--brand-line)">
-            <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:3px">教师评语 · ${esc(t.name)}</div>
-            <p style="color:var(--ink-2)">${esc(w.teacherComment)}</p></div>` : ''}
         </div>
 
         <div style="background:#fff;margin-top:12px;padding:16px">
@@ -665,10 +677,13 @@
 
   function cmtItem(c, isReply) {
     const u = cmtUser(c.userId);
+    const href = userHref(c.userId);
+    const av = `<img src="${esc(u.avatar)}" alt="">`;
+    const nm = `<b class="${u.cls || 'n--stu'}">${esc(u.name)}</b>`;
     return `<div class="cmt">
-      <img src="${esc(u.avatar)}" alt="">
+      ${href ? `<a class="cmt__av" href="${esc(href)}" data-link aria-label="${esc(u.name)}">${av}</a>` : `<span class="cmt__av">${av}</span>`}
       <div class="cmt__b">
-        <div class="cmt__h"><b class="${u.cls || 'n--stu'}">${esc(u.name)}</b><time>${relTime(c.createdAt)}</time></div>
+        <div class="cmt__h">${href ? `<a class="cmt__nm" href="${esc(href)}" data-link>${nm}</a>` : nm}<time>${relTime(c.createdAt)}</time></div>
         <div class="cmt__t">${esc(c.content)}</div>
         <div class="cmt__f">
           <button data-cmtlike="${c.id}">${icon('heart')}${c.likes}</button>
@@ -1715,30 +1730,27 @@
         cum += perSem[i];
         const v = Math.round(base * (0.5 + 0.5 * (cum / totalWorks)));
         const sem = mx ? mx.sems[i] : null;
-        /* 缺项数量随达成度变化：达成度越低，尚缺的技能越多 */
-        const all = mx ? mx.skills
-          .map((r) => ({ name: (IDX.skill[r.id] || {}).name, got: skillMap[r.id] || 0, need: r.target }))
-          .sort((a, b) => (b.need - b.got) - (a.need - a.got)) : [];
-        const quota = all.length ? Math.max(0, Math.ceil(all.length * (1 - v / 100))) : 0;
-        const gaps = all.slice(0, quota);
-        return { name, works: perSem[i], v, sem, gaps };
+        /* 该学期的能力项：目标分 vs 当前分，未达标即缺项 */
+        const items = (sem && sem.skills ? sem.skills : []).map((r) => {
+          const nm = (IDX.skill[r.id] || {}).name || '';
+          const got = skillMap[r.id] || 0;
+          return { nm, got, target: r.target, gap: got < r.target };
+        }).sort((a, b) => (b.gap - a.gap));
+        return { name, works: perSem[i], v, sem, items };
       });
       return rows.map((r) => `<tr>
-        <td class="c-sem">${r.sem ? `<b>第 ${r.sem.no} 学期</b><i>${r.name}</i>` : `<b>${r.name}</b>`}</td>
-        <td class="c-goal">${r.sem
-          ? `<ol>${r.sem.goals.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`
-          : '<span class="c-none">—</span>'}</td>
-        <td class="c-gap">${r.sem
-          ? (r.gaps.length
-            ? `<ol>${r.gaps.map((x) => `<li>${esc(x.name)}</li>`).join('')}</ol>`
-            : '<span class="c-ok">已达标</span>')
+        <td class="c-sem">${r.sem ? `<b>第 ${r.sem.no} 学期</b><i>${esc(r.sem.module || r.name)}</i>` : `<b>${r.name}</b>`}</td>
+        <td class="c-cap">${r.items.length
+          ? `<ul>${r.items.map((x) => `<li class="${x.gap ? 'gap' : 'ok'}">
+              <b>${esc(x.nm)}</b>
+              <em>${x.got} / ${x.target}</em>
+            </li>`).join('')}</ul>`
           : '<span class="c-none">—</span>'}</td>
         <td class="c-num">${r.works}</td>
         <td class="c-num pct ${tone(r.v)}">${r.v}%</td>
       </tr>`).join('') + `<tr class="sum">
         <td class="c-sem"><b>总达成度</b></td>
-        <td class="c-goal c-none">—</td>
-        <td class="c-gap c-none">—</td>
+        <td class="c-cap c-none">—</td>
         <td class="c-num">${totalWorks}</td>
         <td class="c-num pct ${tone(base)}">${base}%</td>
       </tr>`;
@@ -1815,7 +1827,7 @@
           <div class="me-tbl__hd" id="tblTitle">${esc(picked.name)}岗位能力达成度</div>
           <div class="me-tbl__scroll">
             <table>
-              <thead><tr><th>学期</th><th>能力目标</th><th>能力缺项</th><th>成果数</th><th>达成度</th></tr></thead>
+              <thead><tr><th>学期</th><th>能力项（<em class="c-lg">当前 / 目标</em>）</th><th>成果数</th><th>达成度</th></tr></thead>
               <tbody id="tblBody">${bodyHtml(picked)}</tbody>
             </table>
           </div>

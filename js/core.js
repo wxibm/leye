@@ -481,6 +481,16 @@
     });
   }
 
+  /* 期望薪资：6000 -> 6K，6500 -> 6.5K；学生本地覆盖优先 */
+  function salaryOf(s) {
+    if (typeof Store === 'undefined' || !Store) return '—';
+    const st = Store.s || {};
+    const v = Number(st.expectSalary || (s && s.expectSalary)) || 0;
+    if (!v) return '—';
+    if (v >= 1000 && v % 1000 === 0) return (v / 1000) + 'K';
+    return (v / 1000).toFixed(1) + 'K';
+  }
+
   /* 就业状态标签：只展示「实习」「就业」两种，其余返回空 */
   function empTag(v) {
     const map = { '实习中': ['实习', 'st--ing'], '已录用': ['就业', 'st--ok'] };
@@ -493,7 +503,7 @@
   global.App = {
     DB, IDX, Store, Q, empTag,
     $, $$, esc, clamp, num, pct, avg, sortBy, fmtDate, relTime,
-    icon, Toast, Sheet, resolveVideo, jobName,
+    icon, Toast, Sheet, resolveVideo, jobName, salaryOf,
     route, render, path, init,
   };
 })(window);

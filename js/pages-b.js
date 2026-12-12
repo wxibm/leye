@@ -4,7 +4,7 @@
 (function (global) {
   'use strict';
   const A = global.App, UI = global.UI;
-  const { icon, esc, Q, Store, IDX, DB, route, $, $$, Toast, Sheet, num, fmtDate, relTime, pct, clamp, empTag, jobName } = A;
+  const { icon, esc, Q, Store, IDX, DB, route, $, $$, Toast, Sheet, num, fmtDate, relTime, pct, clamp, empTag, jobName, salaryOf } = A;
   const ME = 'S01';
 
   function mount(html, opts) {
@@ -380,11 +380,11 @@
             <img src="${esc(s.avatar)}" alt="" style="width:58px;height:58px;border-radius:14px">
             <div class="g1">
               <div style="font-size:19px;font-weight:700;letter-spacing:-.2px">${esc(s.name)}${empTag(s.employed)}</div>
-              <div style="font-size:13.5px;color:var(--ink-3);margin-top:4px">${esc(sch.name)}<i class="sep">·</i>${esc(mj.name)}<i class="sep">·</i>${String(s.grade).slice(-2)} 级</div>
-            </div>
-            <div style="text-align:right;flex:0 0 auto">
-              <b style="font-size:22px;font-weight:700;color:var(--brand);letter-spacing:-.6px">${total}<span style="font-size:12px">%</span></b>
-              <div style="font-size:10px;color:var(--ink-4)">岗位达成度</div>
+              <div class="cv-line2">${esc(sch.name)}<i class="sep">·</i>${esc(mj.name)}<i class="sep">·</i>${String(s.grade).slice(-2)} 级</div>
+              <div class="cv-line3">
+                <span class="cv-rate">岗位达成度 <b>${total}%</b></span>
+                <span class="cv-salary">期望薪资 <b>${salaryOf(s)}</b></span>
+              </div>
             </div>
           </div>
           <div class="cv-contact">

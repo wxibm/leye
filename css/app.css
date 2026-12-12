@@ -2929,3 +2929,35 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 .cv-p { padding: 13px 14px 12px; }
 /* 卡片内部紧凑行统一 */
 .card > .mjr-list, .card.mjr-list { padding: 0 14px; }
+
+/* 电子简历头部：三行结构 */
+.cv-line2 {
+  font-size: 13.5px; color: var(--ink-3); margin-top: 4px;
+  line-height: 1.45;
+}
+.cv-line3 {
+  display: flex; align-items: baseline; flex-wrap: nowrap;
+  gap: 14px;
+  margin-top: 5px; font-size: 13.5px; color: var(--ink-3);
+  line-height: 1.45; min-width: 0;
+}
+.cv-line3 > .cv-rate b {
+  font-size: 17px; font-weight: 700; color: var(--brand);
+  font-variant-numeric: tabular-nums; letter-spacing: -.3px;
+}
+.cv-line3 > .cv-salary b {
+  font-size: 17px; font-weight: 700; color: var(--wine);
+  font-variant-numeric: tabular-nums; letter-spacing: -.3px;
+}
+.cv-line3 > span { white-space: nowrap; }
+
+/* 我的：单列选择器（期望薪资） */
+.me-sel--one { padding: 0 14px; }
+.me-sel--one .me-sel__i { flex: 1 1 auto; }
+
+/* 我的：只读数值（岗位达成度，灰色不可改） */
+.me-sel__ro { color: var(--ink-3); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* 我的：只读格子（不可点击，保留箭头外观） */
+.me-sel__i--ro { cursor: default; }
+.me-sel__i--ro:active { background: #fff; }

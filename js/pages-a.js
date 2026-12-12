@@ -4,7 +4,7 @@
 (function (global) {
   'use strict';
   const A = global.App, UI = global.UI;
-  const { icon, esc, Q, Store, IDX, DB, route, $, $$, Toast, Sheet, num, fmtDate, relTime, pct, clamp, jobName, empTag } = A;
+  const { icon, esc, Q, Store, IDX, DB, route, $, $$, Toast, Sheet, num, fmtDate, relTime, pct, clamp, jobName, empTag, salaryOf } = A;
   const ME = 'S01';
 
   function mount(html, opts) {
@@ -1761,6 +1761,7 @@
       || DIRS.find(hasMx)
       || A.sortBy(DIRS.map((d) => ({ d, v: dirScore(ME, d) })), (x) => x.v, 'desc')[0].d;
     const intent = Store.s.intent || s.intent;
+    const dirRate = dirScore(ME, picked);
 
     const html = `
       ${UI.head({ back: true, title: '我的', right: `<a class="hd__btn" href="#/settings" data-link>${icon('settings')}</a>` })}
@@ -1794,6 +1795,7 @@
           </button>
         </div>
 
+
         <div class="me-sel" style="margin-top:10px">
           <a class="me-sel__i" href="#/resume/${ME}" data-link>
             <span>电子简历<i class="me-sel__v">${icon('chevron')}</i></span>
@@ -1803,6 +1805,17 @@
             <span>能力画像<i class="me-sel__v">${icon('chevron')}</i></span>
             <b><em>轨迹与同专业对比</em></b>
           </a>
+        </div>
+
+        <div class="me-sel" style="margin-top:10px">
+          <div class="me-sel__i me-sel__i--ro">
+            <span>岗位达成度<i class="me-sel__v">${icon('chevron')}</i></span>
+            <b><em class="me-sel__ro">${dirRate}%</em></b>
+          </div>
+          <button class="me-sel__i" id="pickSalary">
+            <span>期望薪资<i class="me-sel__v">${icon('chevron')}</i></span>
+            <b><em id="valSalary">${salaryOf(s)}</em></b>
+          </button>
         </div>
 
         <div class="grp" style="margin-top:12px">
@@ -1862,8 +1875,24 @@
           });
         });
 
+        $('#pickSalary').addEventListener('click', () => {
+          const OPTS = [3000, 5000, 6000, 7000, 8000, 10000, 12000, 15000, 18000, 20000];
+          const cur = String(Number(Store.s.expectSalary || s.expectSalary) || '');
+          pickSheet(
+            '期望薪资',
+            OPTS.map((v) => [String(v), salaryOf({ expectSalary: v })]),
+            cur,
+            (val) => {
+              const v = Number(val);
+              Store.s.expectSalary = v;
+              Store.save();
+              $('#valSalary').textContent = salaryOf({ expectSalary: v });
+            },
+          );
+        });
+
         $('#resetData').addEventListener('click', () => {
-          Store.s = { likes: {}, favs: {}, follows: {}, read: {}, intent: null, targetJob: null, dir: null, joined: {} };
+          Store.s = { likes: {}, favs: {}, follows: {}, read: {}, intent: null, targetJob: null, dir: null, joined: {}, expectSalary: null };
           Store.save();
           Toast.show('演示数据已重置');
           setTimeout(() => location.reload(), 600);

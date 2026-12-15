@@ -435,7 +435,7 @@
                 <a class="cv-p__t" href="#/work/${w.id}" data-link>${esc(w.title)}</a>
                 <span class="cv-p__h">${hrs ? hrs + ' h' : '—'}</span>
               </div>
-              <div class="cv-p__sub">
+              <div class="cv-p__sub cv-p__sub--tight">
                 <span>${esc(w.semester || '—')}</span>
                 <i class="sep">·</i>
                 ${w.courseId && IDX.course[w.courseId]

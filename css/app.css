@@ -543,7 +543,7 @@ svg:not([class]):not([width]) { width: 16px; height: 16px; flex: 0 0 auto; }
 .job__co i.sep { color: var(--ink-4) !important; font-size: 1em !important; }
 .job__co i svg { width: 11px; height: 11px; }
 .job__right { flex: 0 0 auto; margin-left: auto; text-align: right; }
-.job__coname { flex: 0 0 auto; }
+.job__coname { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .honor {
   flex: 0 0 auto; font-size: 14px; line-height: 15px;
   padding: 0 5px; border-radius: 3px;
@@ -3085,3 +3085,191 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 .pg-plan__verdict--ahead { color: #146c43; background: rgba(20,108,67,.08); }
 .pg-plan__verdict--behind { color: #8a5a00; background: rgba(184,134,11,.1); }
 .pg-plan__verdict--flat { color: var(--ink-2); background: var(--bg); }
+
+/* 岗位卡：第三排圆点两侧收紧 */
+.job__co--tight { gap: 0; }
+.job__co--tight > .sep { margin: 0 3px; }
+/* 荣誉多时允许换行但不挤压企业名 */
+.job__co--one { flex-wrap: wrap; row-gap: 4px; }
+
+/* 电子简历：成果副行圆点两侧收紧 */
+.cv-p__sub--tight { gap: 0; }
+.cv-p__sub--tight > .sep { margin: 0 3px; }
+
+/* 成果详情：三排元信息用空格分隔，不用圆点 */
+.wd__line.wd__org { gap: 0; }
+.wd__line.wd__org > * + * { margin-left: 10px; }
+.wd__line--meta { gap: 0; }
+.wd__line--meta > * + * { margin-left: 10px; }
+
+/* 榜单：头像 + 三层信息 */
+.rk--ava { display: flex; align-items: center; gap: 11px; }
+.rk__av {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%;
+  object-fit: cover; background: var(--line-2);
+}
+.rk__bd { flex: 1 1 auto; min-width: 0; }
+.rk--ava .rk__l1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rk--ava .rk__l2 { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 2px; }
+.rk--ava .rk__l3 {
+  margin-top: 3px; font-size: 13px; color: var(--ink-4);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk--ava .rk__sub {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 13px; color: var(--ink-4);
+}
+.rk__ttl {
+  flex: 0 0 auto; font-size: 12px; font-weight: 500;
+  color: var(--brand); background: rgba(10,78,139,.08);
+  padding: 1px 7px; border-radius: 20px; line-height: 1.6;
+}
+
+/* ============================================================
+   榜单：姓名 + 学校专业同行；状态 + 统计同行
+   ============================================================ */
+.rk--ava .rk__l1 {
+  display: flex; align-items: baseline; gap: 8px; min-width: 0;
+}
+.rk--ava .rk__l1 .rk__n { flex: 0 0 auto; font-size: 15px; }
+.rk--ava .rk__l1 .rk__sub {
+  flex: 1 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 13px; color: var(--ink-4);
+}
+.rk--ava .rk__l2 {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  margin-top: 3px;
+}
+.rk__st {
+  flex: 0 1 auto; min-width: 0;
+  font-size: 13px; color: var(--ink-4);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk__st--ok { color: #146c43; font-weight: 500; }
+.rk__st--ing { color: var(--brand); font-weight: 500; }
+.rk__title {
+  flex: 0 0 auto; font-size: 13px; font-weight: 500; color: var(--brand);
+}
+.rk--ava .rk__l2 > .rk__st:only-child { margin-left: 0; }
+
+/* 我的：总达成度行中的岗位名 */
+.c-fit { color: var(--ink-2); font-weight: 500; }
+
+/* ============================================================
+   岗位卡：岗位名后跟学历/人数，资质移到企业名下
+   ============================================================ */
+.job__n {
+  display: flex; align-items: baseline; gap: 7px;
+  min-width: 0; flex-wrap: nowrap;
+}
+.job__n > b {
+  flex: 0 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 16px;
+}
+.job__req {
+  flex: 0 0 auto; font-style: normal;
+  font-size: 12px; font-weight: 400; color: var(--ink-4);
+  white-space: nowrap; letter-spacing: -.1px;
+}
+.job__req > .sep { margin: 0 3px; }
+.job__co--co {
+  display: flex; align-items: center; gap: 0;
+  min-width: 0; flex-wrap: nowrap; margin-top: 5px;
+}
+.job__honors {
+  display: flex; flex-wrap: wrap; gap: 5px;
+  margin-top: 4px;
+}
+
+/* 榜单：两列网格（左姓名/状态，右学校专业/成果统计） */
+.rk__bd--grid {
+  display: grid;
+  grid-template-columns: 4.6em minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 3px;
+  align-items: baseline;
+}
+/* 显式分列：左列 = 姓名 / 状态，右列 = 学校专业 / 成果统计 */
+.rk__bd--grid > .rk__n,
+.rk__bd--grid > .rk__stc { grid-column: 1; }
+.rk__bd--grid > .rk__sub,
+.rk__bd--grid > .rk__st { grid-column: 2; }
+.rk__bd--grid .rk__n {
+  font-size: 15px; font-weight: 700; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk__bd--grid .rk__sub {
+  font-size: 13px; color: var(--ink-4);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk__bd--grid .rk__stc {
+  font-size: 13px; color: var(--ink-4);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-height: 18px;
+}
+.rk__bd--grid .rk__st {
+  font-size: 13px; color: var(--ink-4);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk__bd--grid .rk__title { font-size: 13px; font-weight: 500; color: var(--brand); }
+
+/* 榜单：两行三列网格（头像 | 姓名/状态 | 学校/成果） */
+.rk__2c {
+  flex: 1 1 auto; min-width: 0;
+  display: grid;
+  grid-template-columns: 47px minmax(0, 1fr);
+  column-gap: 3px; row-gap: 0;
+  align-items: baseline;
+}
+.rk__2c > .rk__n {
+  grid-column: 1; grid-row: 1;
+  font-size: 15px; font-weight: 700; color: var(--ink);
+  line-height: 19px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk__2c > .rk__stc {
+  grid-column: 1; grid-row: 2;
+  font-size: 13px; color: var(--ink-4);
+  line-height: 18px; min-height: 18px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk__2c > .rk__sub {
+  grid-column: 2; grid-row: 1;
+  font-size: 13px; color: var(--ink-4); line-height: 19px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk__2c > .rk__st {
+  grid-column: 2; grid-row: 2;
+  font-size: 13px; color: var(--ink-4); line-height: 18px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk__2c .rk__title { font-size: 13px; font-weight: 500; color: var(--brand); }
+.rk__2c .rk__n,
+.rk__2c .rk__sub,
+.rk__2c .rk__st,
+.rk__2c .rk__stc {
+  flex: 0 0 auto !important;
+  width: auto;
+}
+
+/* 榜单状态文字（与旧 .rk__st 区分） */
+.rk__job { font-size: 13px; font-weight: 500; color: #146c43; }
+.rk__job--ing { color: var(--brand); }
+
+/* 榜单双列：统一行高，保证左右同排基线一致 */
+.rk__c1 > .rk__n { line-height: 20px; height: 20px; }
+.rk__c1 > .rk__stc { line-height: 19px; }
+.rk__c2 > .rk__sub { line-height: 20px; height: 20px; }
+.rk__c2 > .rk__st { line-height: 19px; }
+.rk__c1, .rk__c2 { gap: 2px; }
+
+/* 榜单双列：清除旧 flex 尺寸残留（旧规则 flex:0 0 52px 在纵向布局里会撑高） */
+.rk__2c .rk__n,
+.rk__2c .rk__sub,
+.rk__2c .rk__st,
+.rk__2c .rk__stc {
+  flex: 0 0 auto !important;
+  width: 100%;
+}

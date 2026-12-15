@@ -341,12 +341,16 @@
         <div class="job__top">
           <img class="job__logo" src="${esc(co.logo || '')}" alt="">
           <div class="g1">
-            <div class="job__n"><b>${esc(jobName(j.name))}</b></div>
-            <div class="job__co job__co--one">
-              <span class="job__coname" data-co="${esc(j.companyId || '')}" role="link" tabindex="0">${esc(co.name)}</span>
-              ${(co.honors || []).slice(0, 2).map((h) => `<span class="honor">${esc(h)}</span>`).join('')}
+            <div class="job__n">
+              <b>${esc(jobName(j.name))}</b>
+              <em class="job__req">${esc(j.edu)}<i class="sep">·</i>招 ${j.headcount} 人</em>
             </div>
-            <div class="job__co">${esc(j.city)}<i class="sep">·</i>${esc(j.edu)}<i class="sep">·</i>招 ${j.headcount} 人</div>
+            <div class="job__co job__co--co">
+              <span class="job__coname" data-co="${esc(j.companyId || '')}" role="link" tabindex="0">${esc(co.name)}</span>
+            </div>
+            ${(co.honors || []).length ? `<div class="job__honors">
+              ${co.honors.map((h) => `<span class="honor">${esc(h)}</span>`).join('')}
+            </div>` : ''}
           </div>
           <div class="job__right">
             <div class="job__sal">${esc(j.salary)}</div>

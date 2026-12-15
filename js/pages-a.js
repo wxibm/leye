@@ -53,6 +53,12 @@
         .sort((a, b) => teacherCnt(b) - teacherCnt(a));
     };
 
+    const stText = (v) => {
+      if (v === '已录用') return '<span class="rk__job">就业</span>';
+      if (v === '实习中') return '<span class="rk__job rk__job--ing">实习</span>';
+      return '';
+    };
+
     const studentRow = (s) => {
       const mj = IDX.major[s.majorId] || {};
       const sch = IDX.school[s.schoolId] || {};
@@ -60,24 +66,27 @@
       const tids = new Set();
       recs.filter((r) => r.studentId === s.id)
         .forEach((r) => (r.teacherIds || [r.teacherId]).filter(Boolean).forEach((t) => tids.add(t)));
-      return `<a class="rk" href="#/space/${s.id}" data-link>
-        <div class="rk__l1">
+      return `<a class="rk rk--ava" href="#/space/${s.id}" data-link>
+        <img class="rk__av" src="${esc(s.avatar || '')}" alt="">
+        <div class="rk__bd rk__2c">
           <b class="rk__n">${esc(s.name || '')}</b>
           <span class="rk__sub">${esc(sch.name || '')}<i class="sep">·</i>${esc(mj.name || '')}</span>
-          ${empTag(s.employed)}
+          <span class="rk__stc">${stText(s.employed)}</span>
+          <span class="rk__st">成果 ${cnt} 件<i class="sep">·</i>推荐教师 ${tids.size} 位</span>
         </div>
-        <div class="rk__l2">成果 ${cnt} 件<i class="sep">·</i>推荐教师 ${tids.size} 位</div>
       </a>`;
     };
 
     const teacherRow = (t, cnt) => {
       const sch = IDX.school[t.schoolId] || {};
-      return `<a class="rk" href="#/teacher/${t.id}" data-link>
-        <div class="rk__l1">
+      return `<a class="rk rk--ava" href="#/teacher/${t.id}" data-link>
+        <img class="rk__av" src="${esc(t.avatar || '')}" alt="">
+        <div class="rk__bd rk__2c">
           <b class="rk__n">${esc(t.name)}</b>
           <span class="rk__sub">${esc(sch.name || '')}<i class="sep">·</i>${esc((t.majors || []).join('、') || t.dept || '')}</span>
+          <span class="rk__stc">${t.title ? `<span class="rk__title">${esc(t.title)}</span>` : ''}</span>
+          <span class="rk__st">审核成果 ${cnt} 件<i class="sep">·</i>指导学生 ${t.students || 0} 人</span>
         </div>
-        <div class="rk__l2">审核成果 ${cnt} 件<i class="sep">·</i>指导学生 ${t.students || 0} 人</div>
       </a>`;
     };
 
@@ -537,20 +546,19 @@
           <h1 class="wd__t">${esc(w.title)}</h1>
           <div class="wd__line wd__org">
             <a class="wd__clink" href="#/school/${esc(w.schoolId || '')}" data-link>${esc(sch.name || '')}</a>
-            <i class="sep">·</i>
             <a class="wd__clink" href="#/major/${esc(w.majorId || '')}" data-link>${esc(mj.name || '')}</a>
           </div>
           <div class="wd__line wd__org">
-            ${w.semester ? `<span>${esc(w.semester)}</span><i class="sep">·</i>` : ''}
+            ${w.semester ? `<span>${esc(w.semester)}</span>` : ''}
             ${w.courseId && IDX.course[w.courseId]
               ? `<a class="wd__clink" href="#/course/${esc(w.courseId)}" data-link>${esc(IDX.course[w.courseId].name)}</a>`
               : '<span>—</span>'}
           </div>
           <div class="wd__line wd__line--meta">
             <a class="wd__clink" href="#/space/${esc(st.id || '')}" data-link>${esc(st.name || '')}</a>
-            ${t.name ? `<i class="sep">·</i><a class="wd__clink" href="#/teacher/${esc(t.id || '')}" data-link>${esc(t.name)}</a>` : ''}
-            ${w.buildTime ? `<i class="sep">·</i><span>${w.buildTime * 8} 小时</span>` : ''}
-            ${w.teacherScore ? `<i class="sep">·</i><span>${w.teacherScore} 分</span>` : ''}
+            ${t.name ? `<a class="wd__clink" href="#/teacher/${esc(t.id || '')}" data-link>${esc(t.name)}</a>` : ''}
+            ${w.buildTime ? `<span>${w.buildTime * 8} 小时</span>` : ''}
+            ${w.teacherScore ? `<span>${w.teacherScore} 分</span>` : ''}
           </div>
         </div>
 
@@ -1722,6 +1730,16 @@
     const skillMap = Q.skills(ME).reduce((o, x) => ((o[x.skillId] = x.score), o), {});
 
     /* 达成度随累计成果推进；目标/缺项来自培养矩阵（仅研发创新类） */
+    /* 当前适合的岗位：目标岗位优先，否则取匹配度最高 */
+    const tgtJob = IDX.job[Store.s.targetJob || s.targetJob] || {};
+    const fitName = jobName(tgtJob.name) || (() => {
+      const best = (DB.base.jobs || [])
+        .filter((x) => !x.general)
+        .map((x) => ({ n: jobName(x.name), m: Q.jobMatch(x.id, ME) }))
+        .sort((a, b) => b.m - a.m)[0];
+      return best ? best.n : '总达成度';
+    })();
+
     const bodyHtml = (dir) => {
       const base = dirScore(ME, dir);
       const mx = (DB.base.trackMatrix || {})[dir.name];
@@ -1750,7 +1768,7 @@
         <td class="c-num pct ${tone(r.v)}">${r.v}%</td>
       </tr>`).join('') + `<tr class="sum">
         <td class="c-sem"><b>总达成度</b></td>
-        <td class="c-cap c-none">—</td>
+        <td class="c-cap c-none"><span class="c-fit">${esc(fitName)}</span></td>
         <td class="c-num">${totalWorks}</td>
         <td class="c-num pct ${tone(base)}">${base}%</td>
       </tr>`;

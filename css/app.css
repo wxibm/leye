@@ -3273,3 +3273,43 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
   flex: 0 0 auto !important;
   width: 100%;
 }
+
+/* 教师主页成果表：两列（指导学生+状态 / 成果名称+类型） */
+.gt.gt--one .gt-hd,
+.gt.gt--one .gt-row {
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+}
+.gt--one .gt-stu {
+  display: flex; align-items: baseline; gap: 5px;
+  min-width: 0; font-size: 14px; font-weight: 500; color: var(--ink);
+}
+.gt--one .gt-stu > a {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.gt-stw { flex: 0 0 auto; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.gt-stw--ok { color: #146c43; }
+.gt-stw--ing { color: var(--brand); }
+.gt--one .gt-work {
+  display: flex; align-items: baseline; gap: 6px; min-width: 0;
+}
+.gt--one .gt-work > a {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 14px; color: var(--ink); line-height: 1.5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gt-tp {
+  flex: 0 0 auto; font-size: 12px; font-weight: 500;
+  padding: 1px 6px; border-radius: 4px; line-height: 1.5;
+}
+
+/* 成果详情：标题下三排元信息放大 */
+.wd__line.wd__org {
+  font-size: 14.5px; margin-top: 8px;
+}
+.wd__line.wd__org + .wd__line.wd__org { margin-top: 6px; }
+.wd__line.wd__line--meta {
+  font-size: 14.5px; margin-top: 6px;
+}
+.wd__line.wd__line--meta > * + *,
+.wd__line.wd__org > * + * { margin-left: 12px; }

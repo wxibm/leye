@@ -884,6 +884,13 @@
     const myStudents = (DB.works.students || []).filter((s) => stuIdSet.has(s.id));
     const followed = Q.isFollow('teacher:' + t.id);
 
+    /* 就业状态：纯文字，无外框符号 */
+    const stText = (v) => {
+      if (v === '已录用') return '<span class="gt-stw gt-stw--ok">就业</span>';
+      if (v === '实习中') return '<span class="gt-stw gt-stw--ing">实习</span>';
+      return '';
+    };
+
     /* 按学期分组（新→旧），同组内按学生聚合 */
     const semesters = Array.from(new Set(works.map((w) => w.semester))).sort().reverse();
     const bySemester = semesters.map((sem) => {
@@ -907,20 +914,16 @@
               </button>
               <div class="gsec__bd">
                 <div class="gt-row gt-hd">
-                  <span class="gt-stu">学生</span>
-                  <span class="gt-tp-hd">类型</span>
+                  <span class="gt-stu">指导学生</span>
                   <span class="gt-work">成果名称</span>
-                  <span class="gt-st">状态</span>
                 </div>
                 ${g.list.map((w) => {
                   const st = IDX.student[w.studentId] || {};
                   const tcls = w.type === '专业技能' ? 'tp--skill' : w.type === '综合素养' ? 'tp--soc' : 'tp--sp';
                   const tlabel = w.type === '专业技能' ? '技能' : w.type === '综合素养' ? '素养' : '专长';
                   return `<div class="gt-row">
-                    <a class="gt-stu" href="#/space/${st.id}" data-link>${esc(st.name || '')}</a>
-                    <span class="gt-tp ${tcls}">${tlabel}</span>
-                    <a class="gt-work" href="#/work/${w.id}" data-link>${esc(w.title)}</a>
-                    <span class="gt-st">${empTag(st.employed)}</span>
+                    <span class="gt-stu"><a href="#/space/${st.id}" data-link>${esc(st.name || '')}</a>${stText(st.employed)}</span>
+                    <span class="gt-work"><a href="#/work/${w.id}" data-link>${esc(w.title)}</a><span class="gt-tp ${tcls}">${tlabel}</span></span>
                   </div>`;
                 }).join('')}
               </div>

@@ -3313,3 +3313,23 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 }
 .wd__line.wd__line--meta > * + *,
 .wd__line.wd__org > * + * { margin-left: 12px; }
+
+/* 教师表格表头：两列统一字号与颜色（覆盖数据列样式） */
+.gt-hd > span {
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: var(--ink-4) !important;
+  line-height: 1.4;
+}
+/* 表头里的学生名/类型标签不做数据行样式 */
+.gt-hd .gt-stu,
+.gt-hd .gt-work,
+.gt-hd .gt-st,
+.gt-hd .gt-tp {
+  display: block;
+  overflow: visible;
+  white-space: nowrap;
+  font-weight: 500 !important;
+  color: var(--ink-4) !important;
+}
+.gt-hd .gt-stu { padding: 0; }

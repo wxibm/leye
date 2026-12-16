@@ -491,6 +491,13 @@
     return (v / 1000).toFixed(1) + 'K';
   }
 
+  /* 学期缩写：2025-2026-1 -> 25-26-1 */
+  function semShort(v) {
+    const parts = String(v || '').split('-');
+    if (parts.length < 3) return v || '—';
+    return parts[0].slice(-2) + '-' + parts[1].slice(-2) + '-' + parts.slice(2).join('-');
+  }
+
   /* 就业状态标签：只展示「实习」「就业」两种，其余返回空 */
   function empTag(v) {
     const map = { '实习中': ['实习', 'st--ing'], '已录用': ['就业', 'st--ok'] };
@@ -503,7 +510,7 @@
   global.App = {
     DB, IDX, Store, Q, empTag,
     $, $$, esc, clamp, num, pct, avg, sortBy, fmtDate, relTime,
-    icon, Toast, Sheet, resolveVideo, jobName, salaryOf,
+    icon, Toast, Sheet, resolveVideo, jobName, salaryOf, semShort,
     route, render, path, init,
   };
 })(window);

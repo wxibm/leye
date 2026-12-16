@@ -4,7 +4,7 @@
 (function (global) {
   'use strict';
   const A = global.App, UI = global.UI;
-  const { icon, esc, Q, Store, IDX, DB, route, $, $$, Toast, Sheet, num, fmtDate, relTime, pct, clamp, empTag, jobName, salaryOf } = A;
+  const { icon, esc, Q, Store, IDX, DB, route, $, $$, Toast, Sheet, num, fmtDate, relTime, pct, clamp, empTag, jobName, salaryOf, semShort } = A;
   const ME = 'S01';
 
   function mount(html, opts) {
@@ -387,8 +387,8 @@
               ${s.oneLiner ? `<div class="cv-one">${esc(s.oneLiner)}</div>` : ''}
             </div>
           </div>
-          <div class="cv-org">${esc(sch.name)}<i class="sep">·</i>${esc(mj.name)}</div>
           <div class="cv-contact">
+            <span>${esc(sch.name)}<i class="sep">·</i>${esc(mj.name)}</span>
             <span><i>电话</i>${esc(s.phone)}</span>
             <span><i>email</i>${esc(s.email)}</span>
           </div>
@@ -437,7 +437,7 @@
                 <span class="cv-p__h">${hrs ? hrs + ' h' : '—'}</span>
               </div>
               <div class="cv-p__sub cv-p__sub--tight">
-                <span>${esc(w.semester || '—')}</span>
+                <span>${esc(semShort(w.semester))}</span>
                 <i class="sep">·</i>
                 ${w.courseId && IDX.course[w.courseId]
                   ? `<a class="cv-clink" href="#/course/${esc(w.courseId)}" data-link>${esc(IDX.course[w.courseId].name)}</a>`
@@ -459,7 +459,7 @@
                 <span class="cv-p__type">${esc(mid(w))}</span>
               </div>
               <div class="cv-p__sub">
-                <span>${esc(w.semester || '—')}</span>
+                <span>${esc(semShort(w.semester))}</span>
                 <i class="sep">·</i>
                 ${w.teacherId
                   ? `<a href="#/teacher/${w.teacherId}" data-link>${esc(tc.name || '—')}</a>`
@@ -843,7 +843,7 @@
             <img src="${esc(s.avatar)}" alt="">
             <div class="me-hd__n">
               <h1>${esc(s.name)}${empTag(s.employed)}</h1>
-              <p>${sch.id ? `<a class="me-hd__lk" href="#/school/${esc(sch.id)}" data-link>${esc(sch.short)}</a>` : esc(sch.short || '')}${s.grade ? `<i class="sep">·</i><span class="me-hd__grade">${esc(String(s.grade).slice(-2))} 级</span>` : ''}</p>
+              <p>${sch.id ? `<a class="me-hd__lk" href="#/school/${esc(sch.id)}" data-link>${esc(sch.short)}</a>` : esc(sch.short || '')}${s.grade ? `<i class="sep">·</i><span class="me-hd__grade">${esc(String(s.grade))} 级</span>` : ''}</p>
               ${s.oneLiner ? `<p class="me-hd__one">${esc(s.oneLiner)}</p>` : ''}
             </div>
             <button class="btn btn--sm" id="fbtn" style="margin-left:auto;flex:0 0 auto;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff">${followed ? '已关注' : '关注'}</button>
@@ -943,7 +943,8 @@
             <img src="${esc(t.avatar)}" alt="">
             <div class="me-hd__n">
               <h1>${esc(t.name)} <span style="font-size:12px;font-weight:400;opacity:.75">${esc(t.title)}</span></h1>
-              <p>${sch.id ? `<a class="me-hd__lk" href="#/school/${esc(sch.id)}" data-link>${esc(sch.short)}</a>` : esc(sch.short || '')}<i class="sep">·</i>${(t.majors && t.majors.length)
+              <p>${sch.id ? `<a class="me-hd__lk" href="#/school/${esc(sch.id)}" data-link>${esc(sch.short)}</a>` : esc(sch.short || '')}</p>
+              <p class="me-hd__mj">${(t.majors && t.majors.length)
                 ? t.majors.map((n) => {
                     const mm = IDX.major && Object.values(IDX.major).find((x) => x && x.name === n && x.schoolId === t.schoolId);
                     return mm ? `<a class="me-hd__lk" href="#/major/${esc(mm.id)}" data-link>${esc(n)}</a>` : esc(n);

@@ -3358,3 +3358,15 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .cv-org + .cv-contact { margin-top: 8px; }
+
+/* 头像右侧三排文案：收紧上下间距 */
+.me-hd__n p { margin-top: 3px; }
+.me-hd__one { margin-top: 3px; }
+.cv-line3 { margin-top: 3px; }
+.cv-one { margin-top: 3px; }
+
+/* 教师主页：学校 / 专业分两行，间距紧凑 */
+.me-hd__mj { margin-top: 2px !important; }
+
+/* 简历联系方式：学校专业与电话同字号同色 */
+.cv-contact { row-gap: 4px; }

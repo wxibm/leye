@@ -3333,3 +3333,28 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
   color: var(--ink-4) !important;
 }
 .gt-hd .gt-stu { padding: 0; }
+
+/* 学生主页：第三排一句话评价（单行不换行） */
+.me-hd__one {
+  margin-top: 5px;
+  font-size: 13px; line-height: 1.5;
+  color: rgba(255, 255, 255, .82);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* 电子简历：姓名下一句话评价 */
+.cv-one {
+  margin-top: 5px;
+  font-size: 13.5px; line-height: 1.5; color: var(--ink-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 电子简历：学校专业独立一行（联系区上方） */
+.cv-org {
+  margin-top: 12px; padding-top: 11px;
+  border-top: 1px dashed var(--line-2);
+  font-size: 14px; font-weight: 500; color: var(--ink-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cv-org + .cv-contact { margin-top: 8px; }

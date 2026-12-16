@@ -380,13 +380,14 @@
             <img src="${esc(s.avatar)}" alt="" style="width:58px;height:58px;border-radius:14px">
             <div class="g1">
               <div style="font-size:19px;font-weight:700;letter-spacing:-.2px">${esc(s.name)}${empTag(s.employed)}</div>
-              <div class="cv-line2">${esc(sch.name)}<i class="sep">·</i>${esc(mj.name)}<i class="sep">·</i>${String(s.grade).slice(-2)} 级</div>
               <div class="cv-line3">
                 <span class="cv-rate">岗位达成度 <b>${total}%</b></span>
                 <span class="cv-salary">期望薪资 <b>${salaryOf(s)}</b></span>
               </div>
+              ${s.oneLiner ? `<div class="cv-one">${esc(s.oneLiner)}</div>` : ''}
             </div>
           </div>
+          <div class="cv-org">${esc(sch.name)}<i class="sep">·</i>${esc(mj.name)}</div>
           <div class="cv-contact">
             <span><i>电话</i>${esc(s.phone)}</span>
             <span><i>email</i>${esc(s.email)}</span>
@@ -505,7 +506,7 @@
       ${UI.tabbar('me')}`;
 
     mount(html, {
-      title: s.name + ' 的简历',
+      title: '电子简历',
       after() {
         $('[data-share]').addEventListener('click', () => Toast.show('简历链接已复制'));
         const r = $('#regen');
@@ -835,14 +836,15 @@
     const followed = Q.isFollow('student:' + s.id);
 
     const html = `
-      ${UI.head({ back: true, title: s.name })}
+      ${UI.head({ back: true, title: '学生主页' })}
       <main class="main">
         <div class="me-hd">
           <div class="me-hd__top">
             <img src="${esc(s.avatar)}" alt="">
             <div class="me-hd__n">
               <h1>${esc(s.name)}${empTag(s.employed)}</h1>
-              <p>${sch.id ? `<a class="me-hd__lk" href="#/school/${esc(sch.id)}" data-link>${esc(sch.short)}</a>` : esc(sch.short || '')}<i class="sep">·</i>${mj.id ? `<a class="me-hd__lk" href="#/major/${esc(mj.id)}" data-link>${esc(mj.name)}</a>` : esc(mj.name || '')}${s.grade ? `<i class="sep">·</i><span class="me-hd__grade">${esc(String(s.grade).slice(-2))} 级</span>` : ''}</p>
+              <p>${sch.id ? `<a class="me-hd__lk" href="#/school/${esc(sch.id)}" data-link>${esc(sch.short)}</a>` : esc(sch.short || '')}${s.grade ? `<i class="sep">·</i><span class="me-hd__grade">${esc(String(s.grade).slice(-2))} 级</span>` : ''}</p>
+              ${s.oneLiner ? `<p class="me-hd__one">${esc(s.oneLiner)}</p>` : ''}
             </div>
             <button class="btn btn--sm" id="fbtn" style="margin-left:auto;flex:0 0 auto;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff">${followed ? '已关注' : '关注'}</button>
           </div>
@@ -857,7 +859,7 @@
       ${UI.tabbar('home')}`;
 
     mount(html, {
-      title: s.name,
+      title: '学生主页',
       after() {
         $('#fbtn').addEventListener('click', () => {
           const k = 'student:' + s.id;
@@ -934,7 +936,7 @@
     };
 
     const html = `
-      ${UI.head({ back: true, title: t.name })}
+      ${UI.head({ back: true, title: '教师主页' })}
       <main class="main">
         <div class="me-hd">
           <div class="me-hd__top">
@@ -962,7 +964,7 @@
       ${UI.tabbar('home')}`;
 
     mount(html, {
-      title: t.name,
+      title: '教师主页',
       after() {
         $('#fbtn').addEventListener('click', () => {
           const k = 'teacher:' + t.id;

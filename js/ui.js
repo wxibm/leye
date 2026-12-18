@@ -380,7 +380,7 @@
       g += `<text class="g-axis" x="${P.l - 5}" y="${yy + 3}" text-anchor="end">${Math.round(v)}</text>`;
     }
     o.labels.forEach((lb, i) => {
-      g += `<text class="g-axis" x="${x(i)}" y="${H - 7}" text-anchor="middle">${esc(lb)}</text>`;
+      g += `<text class="g-axis g-x" x="${x(i)}" y="${H - 7}" text-anchor="middle">${esc(lb)}</text>`;
     });
     (o.series || []).forEach((s) => {
       const seg = [];

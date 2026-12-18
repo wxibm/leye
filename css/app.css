@@ -3642,3 +3642,94 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 .pg-lgd { font-size: 12px; gap: 7px; }
 .pg-lgd__d { width: 12px; height: 12px; border-radius: 3px; }
 .pg-lgd__d--ref { width: 16px; height: 0; border-radius: 0; border-top-width: 2.5px; }
+
+/* 成长轨迹：坐标轴字号放大 */
+.chart .g-axis { font-size: 10px; }
+
+/* 成长轨迹：纵轴数字 10.5px，横轴学期标签 9px 防重叠 */
+.chart .g-axis { font-size: 10.5px; }
+.chart .g-axis.g-x { font-size: 9px; }
+
+/* 榜单学生行：三行（姓名 / 学校·应聘岗位 / 成果），姓名垂直居中 */
+.rk__3r {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; flex-direction: column; gap: 1px;
+}
+.rk__3r .rk__n {
+  position: relative; width: fit-content; max-width: 100%;
+  font-size: 15px; font-weight: 700; line-height: 20px; color: var(--ink);
+  white-space: nowrap; overflow: visible;
+}
+.rk__3r .rk__sub,
+.rk__3r .rk__st {
+  font-size: 13px; color: var(--ink-4); line-height: 18px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 已有去向：名字右上角绿底白勾角标 */
+.rk__ok {
+  position: absolute; right: -5px; top: -3px;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: #12b886; display: grid; place-items: center;
+  box-shadow: 0 0 0 1.5px #fff;
+}
+.rk__ok svg { width: 5.5px; height: 5.5px; display: block; }
+
+/* 去向角标放大，保证白勾可辨 */
+.rk__ok { width: 11px; height: 11px; right: -6px; top: -4px; }
+.rk__ok svg { width: 7px; height: 7px; }
+
+/* 角标位置：贴名字右上角，尽量不压字 */
+.rk__ok { top: -5px; right: -6px; }
+
+/* 名字在列向 flex 里不能被拉成 52px 高（旧 flex-basis 影响） */
+.rk__3r .rk__n { flex: 0 0 auto; height: auto; }
+
+/* 榜单学生行：姓名独立一列（垂直居中），右侧两行信息 */
+.rk--ava { align-items: center; }
+.rk--ava > .rk__n {
+  flex: 0 0 64px; max-width: 64px;
+  font-size: 15px; font-weight: 700; letter-spacing: 0;
+  line-height: 20px; color: var(--ink);
+  white-space: nowrap; overflow: visible;
+}
+.rk__nm {
+  position: relative; display: inline-block; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  vertical-align: top;
+}
+.rk__meta {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; flex-direction: column; gap: 1px;
+  margin-left: 4px;
+}
+.rk__meta .rk__sub,
+.rk__meta .rk__st {
+  font-size: 13px; color: var(--ink-4); line-height: 18px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 角标换小旗，尺寸放大到能辨认 */
+.rk__ok { width: 13px; height: 13px; right: -7px; top: -6px; }
+.rk__ok svg { width: 9px; height: 9px; stroke-width: 2.4; }
+
+/* 角标：绿圆 + 白色实心三角（小尺寸下唯一清晰的形状） */
+.rk__ok { width: 12px; height: 12px; right: -6px; top: -5px; }
+.rk__ok svg { width: 7px; height: 7px; }
+
+/* 角标：纯绿色实心圆点 */
+.rk__ok {
+  width: 9px; height: 9px; right: -5px; top: -4px;
+  border-radius: 50%; background: #12b886;
+  box-shadow: 0 0 0 1.5px #fff; display: block;
+}
+.rk__ok svg { display: none; }
+
+/* 角标不能被姓名块的 overflow 裁掉（最长姓名 4 字，60px < 64px 列宽） */
+.rk__nm { overflow: visible; }
+
+/* 教师行姓名列与学生行对齐：64px 列 + 15px 间距 */
+.rk__2c {
+  grid-template-columns: 64px minmax(0, 1fr);
+  column-gap: 15px;
+}

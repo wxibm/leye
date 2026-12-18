@@ -37,8 +37,8 @@
     /* 最近 5 天，倒序 */
     const dates = Array.from(new Set(recs.map((r) => r.date))).sort().reverse().slice(0, 14);
     const dayLabel = (d) => {
-      if (d === '2026-12-07') return '今天';
-      if (d === '2026-12-06') return '昨天';
+      if (d === dates[0]) return '今天';
+      if (d === dates[1]) return '昨天';
       const [, m, dd] = d.split('-');
       return `${+m} 月 ${+dd} 日`;
     };
@@ -53,25 +53,22 @@
         .sort((a, b) => teacherCnt(b) - teacherCnt(a));
     };
 
-    const stText = (v) => {
-      if (v === '已录用') return '<span class="rk__job">就业</span>';
-      if (v === '实习中') return '<span class="rk__job rk__job--ing">实习</span>';
-      return '';
-    };
-
-    const studentRow = (s) => {
+    const studentRow = (s, isToday) => {
       const mj = IDX.major[s.majorId] || {};
       const sch = IDX.school[s.schoolId] || {};
       const cnt = works.filter((w) => w.studentId === s.id && w.status === 'approved').length;
       const tids = new Set();
       recs.filter((r) => r.studentId === s.id)
         .forEach((r) => (r.teacherIds || [r.teacherId]).filter(Boolean).forEach((t) => tids.add(t)));
+      /* 第二行：学校 · 应聘岗位（无岗位时退回专业） */
+      const jobNm = jobName((IDX.job[s.targetJob] || {}).name) || mj.name || '';
+      /* 角标只在历史分组出现：当天推荐还在找机会，不该标“已有去向” */
+      const ok = !isToday && !!s.employed;
       return `<a class="rk rk--ava" href="#/space/${s.id}" data-link>
         <img class="rk__av" src="${esc(s.avatar || '')}" alt="">
-        <div class="rk__bd rk__2c">
-          <b class="rk__n">${esc(s.name || '')}</b>
-          <span class="rk__sub">${esc(sch.name || '')}<i class="sep">·</i>${esc(mj.name || '')}</span>
-          <span class="rk__stc">${stText(s.employed)}</span>
+        <b class="rk__n"><span class="rk__nm">${esc(s.name || '')}${ok ? '<i class="rk__ok" aria-label="已有去向"></i>' : ''}</span></b>
+        <div class="rk__meta">
+          <span class="rk__sub">${esc(sch.name || '')}<i class="sep">·</i>${esc(jobNm)}</span>
           <span class="rk__st">成果 ${cnt} 件<i class="sep">·</i>推荐教师 ${tids.size} 位</span>
         </div>
       </a>`;
@@ -93,9 +90,9 @@
     const stuTotal = new Set(recs.map((r) => r.studentId)).size;
     const tchTotal = DB.base.teachers.filter((t) => cityIds.includes(t.schoolId)).length;
 
-    /* 按天分组，默认只展开第一天（今天） */
+    /* 按天分组，默认只展开第一天（最新一天 = 今天） */
     const groupByDay = (rowsOf, emptyText) => dates.map((d, i) => {
-      const rows = rowsOf(d);
+      const rows = rowsOf(d, i === 0);
       const open = i === 0;
       return `<div class="rgroup${open ? ' on' : ''}" data-day="${d}">
         <button class="rgroup__hd">
@@ -114,8 +111,9 @@
     return `
       <div class="sec"><h2>学生榜<em>${esc(myCity)}<i class="sep">·</i>共 ${stuTotal} 位</em></h2></div>
       <div class="px">
-        ${groupByDay((d) => recs.filter((r) => r.date === d)
-          .map((r) => IDX.student[r.studentId]).filter(Boolean).map(studentRow), '当日暂无推荐')}
+        ${groupByDay((d, today) => recs.filter((r) => r.date === d)
+          .map((r) => IDX.student[r.studentId]).filter(Boolean)
+          .map((s) => studentRow(s, today)), '当日暂无推荐')}
       </div>
 
       <div class="sec"><h2>教师榜<em>${esc(myCity)}<i class="sep">·</i>共 ${tchTotal} 位</em></h2></div>

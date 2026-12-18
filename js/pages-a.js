@@ -1859,7 +1859,6 @@
 
         <div class="me-tbl">
           <div class="me-tbl__hd" id="tblTitle">${esc(mainJob)}<span>分学期培养</span></div>
-          ${myJobs.length > 1 ? `<p class="me-tbl__jobs">另对口：${myJobs.slice(1).map(esc).join(' · ')}</p>` : ''}
           <div class="me-tbl__scroll">
             <table class="tbl-plan">
               <thead><tr><th>学期</th><th>能力目标</th><th>成果</th><th>达成度</th></tr></thead>

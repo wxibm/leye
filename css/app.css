@@ -3733,3 +3733,7 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
   grid-template-columns: 64px minmax(0, 1fr);
   column-gap: 15px;
 }
+
+/* 榜单：姓名与后续内容的间距缩到 12px（原 15px 的 80%），两榜一致 */
+.rk__meta { margin-left: 1px; }
+.rk__2c { column-gap: 12px; }

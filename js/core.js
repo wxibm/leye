@@ -30,7 +30,7 @@
   };
 
   /* ---------------- 数据 ---------------- */
-  const DB = { base: null, works: null, ready: false };
+  const DB = { base: null, works: null, plan: null, ready: false };
   const IDX = { student: {}, work: {}, teacher: {}, company: {}, job: {}, school: {}, major: {}, group: {}, skill: {}, course: {}, comment: {} };
 
   function loadJSON(url) {
@@ -472,9 +472,14 @@
 
   /* ---------------- 初始化 ---------------- */
   function init() {
-    return Promise.all([loadJSON('data/base.json'), loadJSON('data/works.json')]).then(([base, works]) => {
+    return Promise.all([
+      loadJSON('data/base.json'),
+      loadJSON('data/works.json'),
+      loadJSON('data/plan.json').catch(() => ({ families: {}, meta: {} })),
+    ]).then(([base, works, plan]) => {
       DB.base = base;
       DB.works = works;
+      DB.plan = plan || { families: {}, meta: {} };
       buildIdx();
       DB.ready = true;
       return DB;

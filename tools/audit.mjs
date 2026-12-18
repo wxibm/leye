@@ -13,7 +13,7 @@ const send=(m,p={})=>new Promise(res=>{const i=++id;pend.set(i,res);ws.send(JSON
 await send('Runtime.enable');await send('Page.enable');await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});
 await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 const ev=async e=>{const r=await send('Runtime.evaluate',{expression:e,returnByValue:true});return r.result.result.value;};
-const routes=['','me','me/favs','me/follow','me/intent','me/major','me/progress','me/works','notifications','publish','rank','search','settings','space/S01','teacher/T01','resume/S01','jobs','job/JOB01','work/W01','work/W01/detail','company/COM01','policy/0'];
+const routes=['','me','me/favs','me/follow','me/intent','me/major','me/progress','me/works','notifications','publish','rank','search','settings','space/S01','teacher/T01','resume/S01','jobs','job/JOB01','work/W01','work/W01/detail','company/COM01','policy/0','school/SCH01','school/SCH01/majors','school/SCH01/teachers','major/M02','course/C02'];
 const bad=[];
 for(const h of routes){
   errs=[];

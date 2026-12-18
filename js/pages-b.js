@@ -15,6 +15,29 @@
     if (o.after) o.after();
   }
 
+  /* 教师行：头像 + 姓名 + 成果数 / 学生数（学校页、专业页、教师列表页共用） */
+  function tRow(t, w, st) {
+    return `<a class="trow" href="#/teacher/${esc(t.id)}" data-link>
+      <img src="${esc(t.avatar || '')}" alt="">
+      <div class="trow__b">
+        <b>${esc(t.name)}</b>
+        <span>学生 ${st} 位<i class="sep">·</i>成果 ${w} 件</span>
+      </div>
+      ${icon('chevron', 'ico', 14)}
+    </a>`;
+  }
+
+  /* 按教师汇总成果数与去重学生数 */
+  function tSum(list) {
+    const m = new Map();
+    list.forEach((w) => {
+      if (!w.teacherId) return;
+      const o = m.get(w.teacherId) || { n: 0, st: new Set() };
+      o.n++; o.st.add(w.studentId); m.set(w.teacherId, o);
+    });
+    return m;
+  }
+
   /* ============================================================
      发布成果（单页流程）
      ============================================================ */
@@ -996,7 +1019,13 @@
     /* 参与情况：指导过成果的教师 / 有成果的学生 */
     const tSet = new Set(works.map((w) => w.teacherId));
     const sSet = new Set(works.map((w) => w.studentId));
-    const tJoin = teachers.filter((t) => tSet.has(t.id)).length;
+    const tStat = tSum(works);
+    /* 有成果的教师，按成果数降序（学校页只展示前 6 位，全部见教师列表页） */
+    const tJoinList = teachers
+      .filter((t) => tStat.has(t.id))
+      .map((t) => ({ t, n: tStat.get(t.id).n, st: tStat.get(t.id).st.size }))
+      .sort((a, b) => b.n - a.n);
+    const tJoin = tJoinList.length;
     const sJoin = students.filter((s) => sSet.has(s.id)).length;
     const statT = sc.statTeachers || teachers.length;
     const statS = sc.statStudents || students.length;
@@ -1050,19 +1079,77 @@
           </div>
         </div>
 
-        ${majors.length ? `<div class="sec"><h3>开设专业<em>${majors.length} 个</em></h3></div>
-        <div class="px" style="padding-bottom:24px">
+        ${majors.length ? `<div class="sec">
+          <h3>开设专业<em>${majors.length} 个</em></h3>
+          ${majors.length > 6 ? `<a class="sec__more" href="#/school/${esc(sc.id)}/majors" data-link>全部 ${majors.length} 个${icon('chevron', 'ico', 12)}</a>` : ''}
+        </div>
+        <div class="px">
           <div class="card mjr-list">
-            ${majors.map((m) => `<a class="mjr" href="#/major/${esc(m.id)}" data-link>
+            ${majors.slice(0, 6).map((m) => `<a class="mjr" href="#/major/${esc(m.id)}" data-link>
                 <b class="mjr__n">${esc(m.name)}</b>
                 <span class="mjr__m">${[`学生 ${m.statStudents || 0} 人`, `教师 ${m.statTeachers || 0} 位`].map(esc).join('<i class="sep">·</i>')}</span>
                 ${icon('chevron', 'ico', 14)}
               </a>`).join('')}
           </div>
         </div>` : UI.empty('暂无专业', '', 'grid')}
+
+        ${tJoinList.length ? `<div class="sec"><h3>指导教师<em>${tJoinList.length} 位</em></h3></div>
+        <div class="px" style="padding-bottom:24px">
+          <div class="card tlist">
+            ${tJoinList.map((x) => tRow(x.t, x.n, x.st)).join('')}
+          </div>
+        </div>` : ''}
       </main>
       ${UI.tabbar('home')}`;
     mount(html, { title: sc.name });
+  });
+
+  /* 学校：全部开设专业 */
+  route('school/:id/majors', (p) => {
+    const sc = IDX.school[p.id];
+    if (!sc) return;
+    const majors = DB.base.majors.filter((m) => m.schoolId === sc.id);
+    const html = `
+      ${UI.head({ back: true, title: '开设专业' })}
+      <main class="main">
+        <div class="sec"><h3>${esc(sc.name)}<em>${majors.length} 个专业</em></h3></div>
+        <div class="px" style="padding-bottom:24px">
+          ${majors.length ? `<div class="card mjr-list">
+            ${majors.map((m) => `<a class="mjr" href="#/major/${esc(m.id)}" data-link>
+                <b class="mjr__n">${esc(m.name)}</b>
+                <span class="mjr__m">${[`学生 ${m.statStudents || 0} 人`, `教师 ${m.statTeachers || 0} 位`].map(esc).join('<i class="sep">·</i>')}</span>
+                ${icon('chevron', 'ico', 14)}
+              </a>`).join('')}
+          </div>` : UI.empty('暂无专业', '', 'grid')}
+        </div>
+      </main>
+      ${UI.tabbar('home')}`;
+    mount(html, { title: '开设专业' });
+  });
+
+  /* 学校：全部指导教师（仅统计有成果的教师） */
+  route('school/:id/teachers', (p) => {
+    const sc = IDX.school[p.id];
+    if (!sc) return;
+    const teachers = DB.base.teachers.filter((t) => t.schoolId === sc.id);
+    const works = (DB.works.works || []).filter((x) => x.schoolId === sc.id && x.status === 'approved');
+    const stat = tSum(works);
+    const list = teachers
+      .filter((t) => stat.has(t.id))
+      .map((t) => ({ t, n: stat.get(t.id).n, st: stat.get(t.id).st.size }))
+      .sort((a, b) => b.n - a.n);
+    const html = `
+      ${UI.head({ back: true, title: '指导教师' })}
+      <main class="main">
+        <div class="sec"><h3>${esc(sc.name)}<em>${list.length} 位参与指导</em></h3></div>
+        <div class="px" style="padding-bottom:24px">
+          ${list.length ? `<div class="card tlist">
+            ${list.map((x) => tRow(x.t, x.n, x.st)).join('')}
+          </div>` : UI.empty('暂无指导教师', '', 'grid')}
+        </div>
+      </main>
+      ${UI.tabbar('home')}`;
+    mount(html, { title: '指导教师' });
   });
 
   route('major/:id', (p) => {
@@ -1071,7 +1158,9 @@
     const sc = IDX.school[mj.schoolId] || {};
     const courses = DB.base.courses.filter((c) => (c.majors || []).includes(mj.name) && c.schoolId === mj.schoolId);
     const roles = (DB.base.jobRoles || {})[mj.family] || [];
-    const works = (DB.works.works || []).filter((w) => w.majorId === mj.id && w.status === 'approved');
+    const worksAll = (DB.works.works || []).filter((w) => w.majorId === mj.id && w.status === 'approved');
+    /* 只保留本校学生的成果：避免跨校引用错配混入本专业清单与人数统计 */
+    const works = worksAll.filter((w) => (IDX.student[w.studentId] || {}).schoolId === mj.schoolId);
     /* 合作企业：本专业课程关联的企业，去重后取前 3 家 */
     const coIds = [];
     courses.forEach((c) => (c.partnerCompanies || []).forEach((id) => { if (!coIds.includes(id)) coIds.push(id); }));
@@ -1090,13 +1179,19 @@
     const sems = Array.from(new Set(works.map((x) => x.semester || '—'))).sort().reverse();
     const groups = sems.map((sem) => ({ sem, list: works.filter((x) => (x.semester || '—') === sem) }));
 
+    /* 本专业全部指导教师（有成果即列出，按成果数降序） */
+    const mjStat = tSum(works);
+    const mjTeachers = DB.base.teachers
+      .filter((t) => t.schoolId === mj.schoolId && mjStat.has(t.id))
+      .map((t) => ({ t, n: mjStat.get(t.id).n, st: mjStat.get(t.id).st.size }))
+      .sort((a, b) => b.n - a.n);
+
     const html = `
       ${UI.head({ back: true, title: '专业简介' })}
       <main class="main">
-        <div class="card" style="margin:12px 14px;padding:16px">
-          <h2 style="font-size:19px;font-weight:700;line-height:1.35">
-            ${sc.short ? `<a class="mjr__sclk" href="#/school/${esc(sc.id)}" data-link>${esc(sc.short)}</a><i class="sep">·</i>` : ''}${esc(mj.name)}
-          </h2>
+        <div class="card mjr-hd" style="margin:12px 14px;padding:16px">
+          ${sc.id ? `<a class="mjr-hd__s" href="#/school/${esc(sc.id)}" data-link>${esc(sc.name || sc.short || '')}</a>` : ''}
+          <h2>${esc(mj.name)}</h2>
         </div>
 
         <div class="card" style="margin:0 14px 10px;padding:14px 16px">
@@ -1162,6 +1257,13 @@
                 <span class="cls-row__c${cw ? '' : ' cls-row__c--zero'}">${cw} 件</span>
               </a>`;
             }).join('')}
+          </div>
+        </div>` : ''}
+
+        ${mjTeachers.length ? `<div class="sec"><h3>指导教师<em>${mjTeachers.length} 位</em></h3></div>
+        <div class="px">
+          <div class="card tlist">
+            ${mjTeachers.map((x) => tRow(x.t, x.n, x.st)).join('')}
           </div>
         </div>` : ''}
 

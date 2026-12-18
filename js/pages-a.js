@@ -1721,7 +1721,10 @@
     for (let i = 0; i < 4; i += 1) {
       allSems.push(`${g + i}-${g + i + 1}-1`, `${g + i}-${g + i + 1}-2`);
     }
-    const sems = allSems.slice(0, 6);
+    /* 培养方案：本科 8 学期 / 专科 6 学期 */
+    const isZk = (s.degree || '本科') === '专科';
+    const semCount = isZk ? 6 : 8;
+    const sems = allSems.slice(0, semCount);
 
     const perSem = sems.map((n) => passed.filter((w) => w.semester === n).length);
     const totalWorks = perSem.reduce((a, b) => a + b, 0) || 1;
@@ -1740,39 +1743,41 @@
       return best ? best.n : '总达成度';
     })();
 
-    const bodyHtml = (dir) => {
-      const base = dirScore(ME, dir);
-      const mx = (DB.base.trackMatrix || {})[dir.name];
-      let cum = 0;
-      const rows = sems.map((name, i) => {
-        cum += perSem[i];
-        const v = Math.round(base * (0.5 + 0.5 * (cum / totalWorks)));
-        const sem = mx ? mx.sems[i] : null;
-        /* 该学期的能力项：目标分 vs 当前分，未达标即缺项 */
-        const items = (sem && sem.skills ? sem.skills : []).map((r) => {
-          const nm = (IDX.skill[r.id] || {}).name || '';
-          const got = skillMap[r.id] || 0;
-          return { nm, got, target: r.target, gap: got < r.target };
-        }).sort((a, b) => (b.gap - a.gap));
-        return { name, works: perSem[i], v, sem, items };
+    /* 分学期培养方案：按专业族取（本科 8 学期 / 专科 6 学期，学分来自 meta） */
+    const planRoot = DB.plan || {};
+    const famPlan = ((planRoot.families || {})[mj.family] || []);
+    const outLabels = ((planRoot.meta || {}).labels || ['课内', '第二课堂', '认证', '自主', '在岗']);
+    const credits = (((planRoot.meta || {}).credit || {})[isZk ? '专科' : '本科']) || [];
+    const planRows = famPlan.slice(0, semCount).map((sem, i) => {
+      const goals = (sem.goals || []).map((g) => {
+        const got = skillMap[g.sk] || 0;
+        return { s: g.s, t: g.t, got, target: g.target, done: got >= g.target };
       });
-      return rows.map((r) => `<tr>
-        <td class="c-sem">${r.sem ? `<b>第 ${r.sem.no} 学期</b><i>${esc(r.sem.module || r.name)}</i>` : `<b>${r.name}</b>`}</td>
-        <td class="c-cap">${r.items.length
-          ? `<ul>${r.items.map((x) => `<li class="${x.gap ? 'gap' : 'ok'}">
-              <b>${esc(x.nm)}</b>
-              <em>${x.got} / ${x.target}</em>
-            </li>`).join('')}</ul>`
-          : '<span class="c-none">—</span>'}</td>
-        <td class="c-num">${r.works}</td>
-        <td class="c-num pct ${tone(r.v)}">${r.v}%</td>
-      </tr>`).join('') + `<tr class="sum">
-        <td class="c-sem"><b>总达成度</b></td>
-        <td class="c-cap c-none"><span class="c-fit">${esc(fitName)}</span></td>
-        <td class="c-num">${totalWorks}</td>
-        <td class="c-num pct ${tone(base)}">${base}%</td>
-      </tr>`;
-    };
+      const rate = goals.length
+        ? Math.round(goals.reduce((a, g) => a + Math.min(100, g.target ? (g.got / g.target) * 100 : 0), 0) / goals.length)
+        : 0;
+      const outCount = outLabels.reduce((a, k) => a + ((sem.out || {})[k] || []).length, 0);
+      return { no: sem.no, module: sem.module || '', credit: credits[i] || 0, goals, rate, works: perSem[i] || 0, out: sem.out || {}, outCount };
+    });
+    const totalCredit = planRows.reduce((a, r) => a + r.credit, 0) || 1;
+    const totalRate = Math.round(planRows.reduce((a, r) => a + r.rate * r.credit, 0) / totalCredit);
+    /* 对口岗位：按专业名取（同族内不同专业岗位不同） */
+    const myJobs = ((planRoot.jobs || {})[mj.name]) || [];
+    const mainJob = myJobs[0] || mj.name || '培养方案';
+
+    const bodyHtml = () => planRows.map((r) => `<tr class="plan-row" data-sem="${r.no}">
+      <td class="c-sem"><b>第 ${r.no} 学期</b><i>${r.credit} 学分</i></td>
+      <td class="c-goal">
+        <ol class="g-lab">${r.goals.map((g, i) => `<li class="${g.done ? 'ok' : 'gap'}"><span class="g-n">${i + 1}</span><span class="g-t">${esc(g.t)}</span></li>`).join('')}</ol>
+      </td>
+      <td class="c-num">${r.works}</td>
+      <td class="c-num pct ${tone(r.rate)}">${r.rate}%</td>
+    </tr>`).join('') + `<tr class="sum">
+      <td class="c-sem"><b>总计</b><i>${totalCredit} 学分</i></td>
+      <td class="c-cap c-none"><span class="c-fit">${esc(fitName)}</span></td>
+      <td class="c-num">${totalWorks}</td>
+      <td class="c-num pct ${tone(totalRate)}">${totalRate}%</td>
+    </tr>`;
 
     const hasMx = (d) => !!(DB.base.trackMatrix || {})[d.name];
     const picked = DIRS.find((d) => d.name === Store.s.dir)
@@ -1855,11 +1860,12 @@
         </div>
 
         <div class="me-tbl">
-          <div class="me-tbl__hd" id="tblTitle">${esc(picked.name)}岗位能力达成度</div>
+          <div class="me-tbl__hd" id="tblTitle">${esc(mainJob)}<span>分学期培养</span></div>
+          ${myJobs.length > 1 ? `<p class="me-tbl__jobs">另对口：${myJobs.slice(1).map(esc).join(' · ')}</p>` : ''}
           <div class="me-tbl__scroll">
-            <table>
-              <thead><tr><th>学期</th><th>能力项（<em class="c-lg">当前 / 目标</em>）</th><th>成果数</th><th>达成度</th></tr></thead>
-              <tbody id="tblBody">${bodyHtml(picked)}</tbody>
+            <table class="tbl-plan">
+              <thead><tr><th>学期</th><th>能力目标</th><th>成果</th><th>达成度</th></tr></thead>
+              <tbody id="tblBody">${bodyHtml()}</tbody>
             </table>
           </div>
         </div>
@@ -1888,8 +1894,6 @@
             Store.s.dir = d.name;
             Store.save();
             $('#valDir').textContent = d.name;
-            $('#tblTitle').textContent = d.name + '岗位能力达成度';
-            $('#tblBody').innerHTML = bodyHtml(d);
           });
         });
 
@@ -1908,6 +1912,33 @@
             },
           );
         });
+
+        /* 学期明细弹层：完整能力目标 + 成果产出 */
+        const openSem = (no) => {
+          const r = planRows.find((x) => x.no === no);
+          if (!r) return;
+          const node = document.createElement('div');
+          node.className = 'sheet sheet--sem';
+          node.innerHTML = `
+            <div class="sheet__h"><h3>第 ${r.no} 学期</h3><button class="xbtn" data-close>${icon('close')}</button></div>
+            <div class="sheet__b">
+              <p class="sem-mod">${esc(r.module)}</p>
+              <div class="sem-blk">
+                <b class="sem-t">能力目标</b>
+                <ol class="sem-goals">${r.goals.map((g, i) => `<li class="${g.done ? 'ok' : 'gap'}">
+                  <span class="sg-n">${i + 1}</span>
+                  <div class="sg-b"><p>${esc(g.t)}</p></div>
+                </li>`).join('')}</ol>
+              </div>
+              <div class="sem-blk">
+                <b class="sem-t">成果产出</b>
+                <div class="sem-out">${outLabels.filter((k) => (r.out[k] || []).length).map((k) => `<div class="so-r"><span>${esc(k)}</span><p>${(r.out[k] || []).map(esc).join('、')}</p></div>`).join('') || '<p class="so-none">—</p>'}</div>
+              </div>
+            </div>`;
+          const rec = Sheet.open(node);
+          node.querySelector('[data-close]').addEventListener('click', () => Sheet.close(rec));
+        };
+        $$('.plan-row').forEach((tr) => tr.addEventListener('click', () => openSem(Number(tr.dataset.sem))));
 
         $('#resetData').addEventListener('click', () => {
           Store.s = { likes: {}, favs: {}, follows: {}, read: {}, intent: null, targetJob: null, dir: null, joined: {}, expectSalary: null };
@@ -1939,11 +1970,30 @@
       const spWorks = allW.filter((w) => w.type === '特色专长');
       const profHours = profWorks.reduce((sum, w) => sum + (w.buildTime ? w.buildTime * 8 : 0), 0);
 
-      /* 分学期轨迹：专业能力 / 综合素养（终点对齐当前达成度） */
-      const socVal = (dims.find((d) => d.key === '综合素养') || {}).value || 0;
+      /* 分学期轨迹：专业能力（实际）+ 培养目标（参考线） */
       const profSeries = Q.semesterDimSeries(ME, '专业能力', profPct);
-      const socSeries = Q.semesterDimSeries(ME, '综合素养', socVal);
       const sems = profSeries.map((x) => x.sem);
+      const gradeBase = Number(s.grade) || 2022;
+      const semIdx = (sem) => {
+        const p2 = String(sem).split('-');
+        return (Number(p2[0]) - gradeBase) * 2 + (Number(p2[2]) - 1);
+      };
+      const semLabel = (sem) => {
+        const i2 = semIdx(sem);
+        const names = ['大一', '大二', '大三', '大四', '大五', '大六'];
+        const nm = names[Math.floor(i2 / 2)];
+        if (!(i2 >= 0) || !nm) return String(sem).split('-')[0].slice(2) + (String(sem).slice(-1) === '1' ? '上' : '下');
+        return nm + (i2 % 2 ? '下' : '上');
+      };
+      /* 参考线：该专业培养方案每学期的能力目标均分 */
+      const mjNow = IDX.major[s.majorId] || {};
+      const planFam = ((DB.plan || {}).families || {})[mjNow.family] || [];
+      const refSeries = sems.map((sem) => {
+        const row = planFam[semIdx(sem)];
+        if (!row || !(row.goals || []).length) return null;
+        return Math.round(row.goals.reduce((a, gg) => a + gg.target, 0) / row.goals.length);
+      });
+      const hasRef = refSeries.some((v) => v != null);
 
       /* 排名：全校 + 同专业，按岗位达成度 */
       /* 全校=所有学校；同专业=同校同专业 */
@@ -2070,23 +2120,20 @@
 
           <div class="card pg-sec" style="margin:12px 14px;padding:16px">
             <b class="pg-sec__t">成长轨迹</b>
-            <p class="pg-note2">按学期累计成果折算，越靠后越高</p>
+            <p class="pg-note2">实线为实际专业能力，虚线为培养目标参考线</p>
             <div class="rowf" style="gap:14px;margin:4px 0 8px">
               <span class="pg-lgd">
                 <span class="pg-lgd__d" style="background:#0a4e8b"></span>专业能力
               </span>
-              <span class="pg-lgd">
-                <span class="pg-lgd__d" style="background:#0f7f6b"></span>综合素养
-              </span>
+              ${hasRef ? `<span class="pg-lgd">
+                <span class="pg-lgd__d pg-lgd__d--ref"></span>培养目标
+              </span>` : ''}
             </div>
             ${sems.length ? UI.lineChart({
-              labels: sems.map((x) => {
-                const p2 = String(x).split('-');
-                return (p2[0] || '').slice(2) + (p2[2] === '1' ? '上' : '下');
-              }),
+              labels: sems.map(semLabel),
               series: [
                 { name: '专业能力', color: '#0a4e8b', area: true, data: profSeries.map((x) => x.v) },
-                { name: '综合素养', color: '#0f7f6b', data: socSeries.map((x) => x.v) },
+                ...(hasRef ? [{ name: '培养目标', color: '#b8860b', dashed: true, data: refSeries }] : []),
               ],
               max: 100, min: 0, title: '分学期达成度',
             }) : UI.empty('暂无学期数据', '', 'chart')}

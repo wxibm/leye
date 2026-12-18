@@ -3370,3 +3370,275 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 
 /* 简历联系方式：学校专业与电话同字号同色 */
 .cv-contact { row-gap: 4px; }
+
+/* ============================================================
+   学校 / 专业：分节「全部」入口 + 指导教师卡片
+   ============================================================ */
+.sec__more {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 0;
+  margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--ink-4);
+  white-space: nowrap;
+}
+.sec__more svg { width: 12px; height: 12px; margin-left: 1px; }
+.sec__more:active { opacity: .55; }
+
+/* 指导教师：一行一位（头像 + 姓名 / 成果·学生 + 箭头） */
+.tlist { padding: 0 14px; }
+.trow {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 0; border-bottom: 1px solid var(--line-2);
+}
+.trow:last-child { border-bottom: 0; }
+.trow:active { opacity: .62; }
+.trow > img {
+  flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%;
+  object-fit: cover; background: var(--bg);
+}
+.trow__b { flex: 1 1 auto; min-width: 0; }
+.trow__b > b {
+  display: block; font-size: 14.5px; font-weight: 600; color: var(--ink);
+  line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.trow__b > span {
+  display: block; margin-top: 2px;
+  font-size: 12.5px; color: var(--ink-4); line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.trow > svg {
+  flex: 0 0 auto; width: 14px; height: 14px; color: var(--ink-4);
+}
+
+/* 专业简介：学校名（大字，可点）+ 专业名（小字） */
+.mjr-hd__s {
+  display: block; font-size: 19px; font-weight: 700; color: var(--ink);
+  line-height: 1.32; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mjr-hd__s:active { opacity: .6; }
+.mjr-hd > h2 {
+  margin-top: 5px; font-size: 13px; font-weight: 400; color: var(--ink-3);
+  line-height: 1.35;
+}
+
+/* 分节标题内的数量：正体（浏览器默认 h3 em 是斜体） */
+.sec h3 em {
+  font-style: normal; font-size: 14.5px; font-weight: 500;
+  color: var(--ink-4); margin-left: 6px;
+}
+.sec__more { font-size: 14.5px; }
+
+/* ============================================================
+   我的：分学期培养表（能力目标 + 成果产出）
+   ============================================================ */
+.tbl-plan th:nth-child(1), .tbl-plan td:nth-child(1) { width: 96px; min-width: 96px; }
+.tbl-plan th:nth-child(2), .tbl-plan td:nth-child(2) { width: 150px; min-width: 150px; }
+.tbl-plan th:nth-child(3), .tbl-plan td:nth-child(3) { width: 46px; }
+.tbl-plan th:nth-child(4), .tbl-plan td:nth-child(4) { width: 58px; }
+
+.tbl-plan .c-sem i {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; white-space: normal;
+  line-height: 1.45; font-size: 12.5px; margin-top: 4px;
+}
+
+.tbl-plan td.c-goal { cursor: pointer; padding: 10px; vertical-align: top; }
+.tbl-plan td.c-goal:active { background: var(--line-2); }
+
+.g-lab { margin: 0; padding: 0; list-style: none; }
+.g-lab li {
+  position: relative; padding-left: 10px;
+  font-size: 13.5px; line-height: 1.62; color: var(--ink-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.g-lab li::before {
+  content: ''; position: absolute; left: 0; top: 7.5px;
+  width: 3px; height: 3px; border-radius: 50%; background: var(--ink-4);
+}
+.g-lab li.gap { color: var(--wine); }
+.g-lab li.gap::before { background: var(--wine); }
+
+.g-foot {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 5px; font-size: 12px; color: var(--ink-4);
+}
+.g-foot > span {
+  flex: 1 1 auto; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.g-foot > em { flex: 0 0 auto; font-style: normal; color: var(--brand); }
+
+.me-tbl__tip { padding: 8px 14px 0; font-size: 12px; color: var(--ink-4); }
+
+/* 学期明细弹层 */
+.sheet--sem .sheet__b {
+  padding: 4px 16px calc(18px + env(safe-area-inset-bottom));
+  max-height: 72vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+.sheet--sem .sheet__h h3 em {
+  font-style: normal; font-size: 13px; font-weight: 500;
+  color: var(--ink-4); margin-left: 6px;
+}
+.sem-mod { font-size: 13px; color: var(--ink-3); line-height: 1.55; margin-top: 2px; }
+
+.sem-blk { margin-top: 16px; }
+.sem-t { display: block; font-size: 13px; font-weight: 600; color: var(--ink-4); }
+
+.sem-goals { margin: 6px 0 0; padding: 0; list-style: none; }
+.sem-goals > li {
+  display: flex; gap: 9px; padding: 9px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.sem-goals > li:last-child { border-bottom: 0; }
+.sg-n {
+  flex: 0 0 auto; width: 18px; height: 18px; margin-top: 3px;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--line-2); color: var(--ink-3);
+  font-size: 11.5px; font-weight: 600;
+}
+.sg-b { flex: 1 1 auto; min-width: 0; }
+.sg-b > p { font-size: 14px; line-height: 1.62; color: var(--ink); }
+.sg-v {
+  display: inline-block; margin-top: 4px;
+  font-size: 12px; color: var(--ink-4); font-variant-numeric: tabular-nums;
+}
+.sg-v.gap { color: var(--wine); }
+.sg-v.ok { color: var(--jade); }
+
+.sem-out { margin-top: 6px; }
+.so-r { display: flex; gap: 10px; padding: 6px 0; }
+.so-r > span { flex: 0 0 56px; font-size: 13px; color: var(--ink-4); line-height: 1.6; }
+.so-r > p { flex: 1 1 auto; min-width: 0; font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+.so-none { font-size: 14px; color: var(--ink-4); }
+
+.sem-foot {
+  margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-2);
+  font-size: 13px; color: var(--ink-4);
+}
+.sem-foot b { color: var(--ink); font-size: 15px; }
+
+/* 分学期培养表：固定列宽，绝不横向溢出 */
+.tbl-plan { table-layout: fixed; width: 100%; }
+.tbl-plan th:nth-child(1), .tbl-plan td:nth-child(1) { width: 92px; min-width: 0; }
+.tbl-plan th:nth-child(2), .tbl-plan td:nth-child(2) { width: auto; min-width: 0; }
+.tbl-plan th:nth-child(3), .tbl-plan td:nth-child(3) { width: 44px; min-width: 0; }
+.tbl-plan th:nth-child(4), .tbl-plan td:nth-child(4) { width: 54px; min-width: 0; }
+.tbl-plan td { overflow: hidden; }
+
+/* 覆盖 .me-tbl table 的 max-content，强制按容器收拢 */
+.me-tbl table.tbl-plan { table-layout: fixed; width: 100%; min-width: 0; }
+.me-tbl .tbl-plan th:nth-child(1), .me-tbl .tbl-plan td:nth-child(1) { width: 96px; }
+.me-tbl .tbl-plan th:nth-child(2), .me-tbl .tbl-plan td:nth-child(2) { width: auto; }
+.me-tbl .tbl-plan th:nth-child(3), .me-tbl .tbl-plan td:nth-child(3) { width: 40px; }
+.me-tbl .tbl-plan th:nth-child(4), .me-tbl .tbl-plan td:nth-child(4) { width: 50px; }
+.me-tbl .tbl-plan td { padding: 10px 8px; }
+.me-tbl .tbl-plan th { padding: 10px 6px; }
+
+/* 培养表：标题为对口岗位，目标用 1/2/3 编号，成果只给数量 */
+.me-tbl__hd span {
+  font-size: 13px; font-weight: 400; color: var(--ink-4); margin-left: 6px;
+}
+.me-tbl__jobs {
+  padding: 5px 14px 0; font-size: 12.5px; color: var(--ink-3);
+  line-height: 1.5; font-weight: 400;
+}
+
+.g-lab { margin: 0; padding: 0; list-style: none; }
+.g-lab li {
+  display: flex; gap: 5px; align-items: baseline; padding-left: 0;
+  font-size: 13.5px; line-height: 1.62; color: var(--ink-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.g-lab li::before { content: none; }
+.g-lab li > i {
+  flex: 0 0 auto; min-width: 10px;
+  font-style: normal; font-size: 11px; color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
+}
+.g-lab li.gap { color: var(--wine); }
+.g-lab li.gap > i { color: var(--wine); opacity: .6; }
+
+.plan-row { cursor: pointer; }
+.plan-row:active td { background: var(--line-2); }
+
+/* 目标编号 1/2/3 由计数器生成 */
+.g-lab { counter-reset: g; }
+.g-lab li { counter-increment: g; }
+.g-lab li::before {
+  content: counter(g);
+  flex: 0 0 auto; min-width: 10px;
+  font-size: 11px; color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
+}
+.g-lab li > i {
+  font-style: normal; flex: 1 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 编号更清晰 */
+.g-lab li::before {
+  min-width: 11px; font-size: 11.5px; font-weight: 600;
+  color: var(--ink-3);
+}
+.g-lab li.gap::before { color: var(--wine); opacity: .75; }
+
+/* 目标序号：直接输出 1/2/3（不用 CSS counter） */
+.g-lab li::before { content: none !important; }
+.g-n {
+  flex: 0 0 auto; min-width: 11px;
+  font-size: 11.5px; font-weight: 600; color: var(--ink-3);
+  font-variant-numeric: tabular-nums; line-height: 1.62;
+}
+.g-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.g-lab li.gap .g-n { color: var(--wine); opacity: .75; }
+
+/* 培养表：第二列填完整目标，单行溢出省略；其余列不省略不换行 */
+.me-tbl .tbl-plan td.c-sem i {
+  display: block; -webkit-line-clamp: none; -webkit-box-orient: initial;
+  overflow: visible; white-space: normal;
+  line-height: 1.5; font-size: 12px; color: var(--ink-4); margin-top: 4px;
+  word-break: break-all;
+}
+.me-tbl .tbl-plan .c-num, .me-tbl .tbl-plan .c-num.pct {
+  white-space: nowrap; overflow: visible; text-overflow: clip;
+}
+.me-tbl .tbl-plan .c-sem b { white-space: nowrap; overflow: visible; }
+.g-t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 培养表定稿：第 1 列只放学期与学分，模块名移到第 2 列顶部 */
+.me-tbl .tbl-plan th:nth-child(1), .me-tbl .tbl-plan td:nth-child(1) { width: 76px; }
+.me-tbl .tbl-plan th:nth-child(3), .me-tbl .tbl-plan td:nth-child(3) { width: 38px; }
+.me-tbl .tbl-plan th:nth-child(4), .me-tbl .tbl-plan td:nth-child(4) { width: 48px; }
+.me-tbl .tbl-plan td:nth-child(1) { vertical-align: middle; }
+.g-mod {
+  margin: 0 0 5px; font-size: 11.5px; line-height: 1.45; color: var(--ink-4);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 培养表列宽微调：保证「成果数 / 达成度」完整显示 */
+.me-tbl .tbl-plan th { font-size: 12.5px; padding: 10px 4px; }
+.me-tbl .tbl-plan td { padding: 10px 4px; }
+.me-tbl .tbl-plan th:nth-child(3), .me-tbl .tbl-plan td:nth-child(3) { width: 46px; }
+.me-tbl .tbl-plan th:nth-child(4), .me-tbl .tbl-plan td:nth-child(4) { width: 46px; }
+.me-tbl .tbl-plan td.c-num { font-size: 13.5px; }
+
+/* 培养表精简：只剩能力目标三行，行距收紧 */
+.me-tbl .tbl-plan td.c-goal { padding: 9px 6px; }
+.me-tbl .tbl-plan .g-lab li { line-height: 1.55; }
+.me-tbl .tbl-plan th:nth-child(3), .me-tbl .tbl-plan td:nth-child(3) { width: 44px; }
+
+/* 学期弹层：未达标的能力目标标红 */
+.sem-goals > li.gap .sg-b > p { color: var(--wine); }
+.sem-goals > li.gap .sg-n { background: rgba(138, 43, 63, .1); color: var(--wine); }
+.sem-goals > li.ok .sg-b > p { color: var(--ink); }
+
+/* 成长轨迹：培养目标参考线图例（虚线短横） */
+.pg-lgd__d--ref {
+  width: 14px; height: 0; border-radius: 0;
+  border-top: 2px dashed #b8860b;
+}
+
+/* 成长轨迹：轴标签略缩，图例色块放大 */
+.chart .g-axis { font-size: 8.5px; }
+.pg-lgd { font-size: 12px; gap: 7px; }
+.pg-lgd__d { width: 12px; height: 12px; border-radius: 3px; }
+.pg-lgd__d--ref { width: 16px; height: 0; border-radius: 0; border-top-width: 2.5px; }

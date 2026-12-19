@@ -258,7 +258,8 @@
       </div>
       <div class="recstrip__row">
         ${arr.map((st) => {
-          const job = jobName((IDX.job[st.targetJob] || {}).name) || '未设定';
+          const job = (jobName((IDX.job[st.targetJob] || {}).name) || '未设定')
+            .replace(/工程师$/, '').replace(/专员$/, '');
           return `<a class="recstrip__it" href="#/space/${st.id}" data-link>
             <img src="${esc(st.avatar || '')}" alt="" loading="lazy">
             <div class="recstrip__n">

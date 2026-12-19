@@ -3737,3 +3737,65 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 /* 榜单：姓名与后续内容的间距缩到 12px（原 15px 的 80%），两榜一致 */
 .rk__meta { margin-left: 1px; }
 .rk__2c { column-gap: 12px; }
+
+/* 简历：教师名与学期同色（课程仍为品牌蓝），两侧点间距统一 3px */
+.cv-p__sub a.cv-tch { color: var(--ink-4); font-weight: 400; }
+.cv-p__sub { gap: 0; }
+.cv-p__sub > .sep { margin: 0 3px; }
+
+/* 推荐卡：作者与教师字号统一 */
+.vc__whoT { font-size: 14px; }
+
+/* 简历联系区：学校专业 / 电话 / email 各占一行 */
+.cv-contact { flex-direction: column; flex-wrap: nowrap; gap: 3px; }
+
+/* 简历教师名：与课程同为品牌蓝 */
+.cv-p__sub a.cv-tch { color: var(--brand); }
+
+/* 今日推荐：岗位为重点（深色加粗、5 字截断），姓与学历依次减弱 */
+.recstrip__n b { color: var(--ink-2); font-weight: 500; }
+.recstrip__n span { color: var(--ink-4); font-weight: 400; }
+.recstrip__job {
+  max-width: 76px; font-weight: 600; color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* 状态标签统一为胶囊：去掉书名号，浅底深字，与名字留 6px */
+.st {
+  display: inline-flex; align-items: center;
+  height: 20px; padding: 0 7px; margin-left: 6px;
+  border-radius: 5px; background: transparent;
+  font-size: 12px; font-weight: 500; line-height: 1;
+  vertical-align: middle;
+}
+.st--ok { background: rgba(18, 184, 134, .13); color: #146c43; }
+.st--ing { background: rgba(10, 78, 139, .10); color: #1c5fa8; }
+
+/* 今日推荐定稿：姓与学历同色（靠字重分），岗位蓝色中等字重 */
+.recstrip__n b { color: var(--ink-2); font-weight: 500; }
+.recstrip__n span { color: var(--ink-2); font-weight: 400; }
+.recstrip__job { color: var(--brand); font-weight: 500; }
+
+/* 榜单学生行定稿：应聘+岗位为第一行（与姓名同色不加粗），学校与数据在第二行 */
+.rk__meta { margin-left: -3px; }
+.rk__meta .rk__sub {
+  font-size: 14px; color: var(--ink-2); font-weight: 400; line-height: 19px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk__ap {
+  font-style: normal; font-size: 14px; font-weight: 400;
+  color: var(--ink-4); margin-right: 5px;
+}
+.rk__meta .rk__st {
+  font-size: 13px; color: var(--ink-4); line-height: 18px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 姓名列收窄到 52px（3 字 45px），文字到右侧内容约 15px；角标改挂列容器 */
+.rk--ava > .rk__n { flex: 0 0 52px; max-width: 52px; position: relative; }
+.rk__nm { position: static; overflow: hidden; text-overflow: ellipsis; }
+.rk__ok { right: -4px; top: -4px; }
+.rk__2c { grid-template-columns: 52px minmax(0, 1fr); }
+
+/* 教师榜列间距同步为 8px，与学生榜对齐 */
+.rk__2c { column-gap: 8px; }

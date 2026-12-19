@@ -509,7 +509,7 @@
     const hit = map[v];
     if (!hit) return '';
     const [t, c] = hit;
-    return `<span class="st ${c}">「${t}」</span>`;
+    return `<span class="st ${c}">${t}</span>`;
   }
 
   global.App = {

@@ -411,7 +411,7 @@
             </div>
           </div>
           <div class="cv-contact">
-            <span>${esc(sch.name)}<i class="sep">·</i>${esc(mj.name)}</span>
+            <span>${esc(sch.name)} ${esc(mj.name)}</span>
             <span><i>电话</i>${esc(s.phone)}</span>
             <span><i>email</i>${esc(s.email)}</span>
           </div>
@@ -467,7 +467,7 @@
                   : `<span>${esc(mid(w))}</span>`}
                 <i class="sep">·</i>
                 ${w.teacherId
-                  ? `<a href="#/teacher/${w.teacherId}" data-link>${esc(tc.name || '—')}</a>`
+                  ? `<a class="cv-tch" href="#/teacher/${w.teacherId}" data-link>${esc(tc.name || '—')}</a>`
                   : `<span>${esc(tc.name || '—')}</span>`}
               </div>
             </div>`;
@@ -485,7 +485,7 @@
                 <span>${esc(semShort(w.semester))}</span>
                 <i class="sep">·</i>
                 ${w.teacherId
-                  ? `<a href="#/teacher/${w.teacherId}" data-link>${esc(tc.name || '—')}</a>`
+                  ? `<a class="cv-tch" href="#/teacher/${w.teacherId}" data-link>${esc(tc.name || '—')}</a>`
                   : `<span>${esc(tc.name || '—')}</span>`}
               </div>
             </div>`;
@@ -522,9 +522,7 @@
         ${isMe ? `<div style="padding:14px 14px 24px">
           <button class="btn btn--blk btn--lg" id="regen">${icon('reload')}重新生成简历</button>
           <p style="font-size:11px;color:var(--ink-4);text-align:center;margin-top:8px;line-height:1.7">简历由平台根据已通过的成果自动生成，数据变化时实时同步</p>
-        </div>` : `<div style="padding:14px 14px 24px">
-          <button class="btn btn--pri btn--blk btn--lg" id="invite">${icon('msg')}发起面试邀约</button>
-        </div>`}
+        </div>` : ''}
       </main>
       ${UI.tabbar('me')}`;
 

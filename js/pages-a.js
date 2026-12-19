@@ -60,7 +60,7 @@
       const tids = new Set();
       recs.filter((r) => r.studentId === s.id)
         .forEach((r) => (r.teacherIds || [r.teacherId]).filter(Boolean).forEach((t) => tids.add(t)));
-      /* 第二行：学校 · 应聘岗位（无岗位时退回专业） */
+      /* 第一行：应聘 + 岗位（无岗位时退回专业）；第二行：学校 · 成果 · 推荐 */
       const jobNm = jobName((IDX.job[s.targetJob] || {}).name) || mj.name || '';
       /* 角标只在历史分组出现：当天推荐还在找机会，不该标“已有去向” */
       const ok = !isToday && !!s.employed;
@@ -68,8 +68,8 @@
         <img class="rk__av" src="${esc(s.avatar || '')}" alt="">
         <b class="rk__n"><span class="rk__nm">${esc(s.name || '')}${ok ? '<i class="rk__ok" aria-label="已有去向"></i>' : ''}</span></b>
         <div class="rk__meta">
-          <span class="rk__sub">${esc(sch.name || '')}<i class="sep">·</i>${esc(jobNm)}</span>
-          <span class="rk__st">成果 ${cnt} 件<i class="sep">·</i>推荐教师 ${tids.size} 位</span>
+          <span class="rk__sub"><i class="rk__ap">应聘</i>${esc(jobNm)}</span>
+          <span class="rk__st">${esc(sch.name || '')}<i class="sep">·</i>成果 ${cnt}<i class="sep">·</i>推荐 ${tids.size}</span>
         </div>
       </a>`;
     };
@@ -1685,7 +1685,7 @@
                 <img src="${esc(co.logo || '')}" alt="" class="ap__logo">
                 <div class="g1">
                   <b class="ap__job">${esc(jobName(j.name) || '岗位已下线')}</b>
-                  <span class="ap__co">${esc(co.short || co.name || '')}</span>
+                  <span class="ap__co">${esc(co.name || co.short || '')}</span>
                 </div>
                 <span class="nbadge nbadge--${st[1]}">${st[0]}</span>
               </div>
@@ -1694,7 +1694,7 @@
                 ${j.salary ? `<span>${esc(j.salary)}</span>` : ''}
                 <span>投于 ${esc(String(a.createdAt).slice(5, 16))}</span>
               </div>
-              ${a.note ? `<div class="ap__note">${icon('info')}${esc(a.note)}</div>` : ''}
+              ${a.note && /面试|笔试|截止|要求/.test(a.note) ? `<div class="ap__note">${icon('info')}${esc(a.note)}</div>` : ''}
             </a>`;
           }).join('')}
         </div>`

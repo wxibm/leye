@@ -3799,3 +3799,18 @@ a.cv-name:active, a.cv-tch:active { opacity: .6; }
 
 /* 教师榜列间距同步为 8px，与学生榜对齐 */
 .rk__2c { column-gap: 8px; }
+
+/* 去向角标移到头像右上角 */
+.rk__avw {
+  position: relative; flex: 0 0 auto;
+  width: 42px; height: 42px; display: block;
+}
+.rk__avw > .rk__av { width: 42px; height: 42px; display: block; }
+.rk__avw .rk__ok {
+  right: -3px; top: -3px; width: 10px; height: 10px;
+  border-radius: 50%; background: #12b886;
+  box-shadow: 0 0 0 1.5px #fff; position: absolute;
+}
+
+/* 角标贴紧头像右上角 */
+.rk__avw .rk__ok { right: -2px; top: -2px; }

@@ -65,8 +65,11 @@
       /* 角标只在历史分组出现：当天推荐还在找机会，不该标“已有去向” */
       const ok = !isToday && !!s.employed;
       return `<a class="rk rk--ava" href="#/space/${s.id}" data-link>
-        <img class="rk__av" src="${esc(s.avatar || '')}" alt="">
-        <b class="rk__n"><span class="rk__nm">${esc(s.name || '')}${ok ? '<i class="rk__ok" aria-label="已有去向"></i>' : ''}</span></b>
+        <span class="rk__avw">
+          <img class="rk__av" src="${esc(s.avatar || '')}" alt="">
+          ${ok ? '<i class="rk__ok" aria-label="已有去向"></i>' : ''}
+        </span>
+        <b class="rk__n"><span class="rk__nm">${esc(s.name || '')}</span></b>
         <div class="rk__meta">
           <span class="rk__sub"><i class="rk__ap">应聘</i>${esc(jobNm)}</span>
           <span class="rk__st">${esc(sch.name || '')}<i class="sep">·</i>成果 ${cnt}<i class="sep">·</i>推荐 ${tids.size}</span>
